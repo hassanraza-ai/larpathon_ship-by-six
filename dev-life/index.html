@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1532">
+<meta name="description" content="Six mini-games, one developer, and a 6 PM deadline. Save the release without running out of energy in Dev Life.">
+<title>Dev Life — Ship by 6 PM</title>
+<link rel="icon" href="pc.svg" type="image/svg+xml">
+<link rel="preload" href="pixel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="room.png" as="image">
+<link rel="stylesheet" href="dev.css">
+<link rel="stylesheet" href="focus.css">
+<link rel="stylesheet" href="merge.css">
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header id="hud">
+  <h1><i data-icon="pc"></i>Dev<span>Life</span></h1>
+  <div class="meters">
+    <span class="day" id="day">Day 01</span>
+    <div class="reading"><i data-icon="clock"></i><span id="clock">9:00 AM</span></div>
+    <button class="reading" data-do="break" id="energy" aria-label="Energy and breaks"><i data-icon="bolt"></i><span id="battery"></span><span id="units">100</span></button>
+    <div class="reading"><i data-icon="star"></i><span id="score">0 XP</span></div>
+  </div>
+  <nav>
+    <button class="square" data-do="sound" id="sound" aria-label="Mute sound" title="Toggle sound (M)"><i data-icon="sound"></i></button>
+    <button class="square" data-do="menu" aria-label="Pause and settings" title="Pause (P)"><i data-icon="pause"></i></button>
+  </nav>
+</header>
+<main id="desk">
+  <div id="art">
+    <img src="room.png" alt="A programmer in headphones at a busy desk with a view of the city. A ginger cat keeps watch." draggable="false">
+    <canvas width="888" height="444" aria-hidden="true"></canvas>
+    <button id="screen" data-do="play" aria-label="Start selected mission"><span><i data-icon="bang"></i><i data-icon="down"></i></span></button>
+    <button id="mug" class="hotspot" data-do="coffee" aria-label="Take a coffee break"><span>Coffee</span></button>
+    <button id="cat" class="hotspot" data-do="cat" aria-label="Pet Pixel the cat"><span>Pet Pixel</span></button>
+  </div>
+  <button class="tracker" data-do="board" aria-label="Mission log">
+    <span><i data-icon="flag"></i>Ship by 6 PM<i data-icon="arrow"></i></span>
+    <span id="progress"></span>
+  </button>
+  <button class="debt" data-do="break" id="debt" hidden></button>
+  <section class="quest frame" id="quest" aria-label="Selected mission"></section>
+</main>
+<div id="game" hidden>
+  <section id="play" class="frame">
+    <div id="bar"></div>
+    <div id="arena"></div>
+  </section>
+</div>
+<dialog id="modal" class="frame" aria-labelledby="heading"></dialog>
+<div id="toast" role="status"></div>
+<noscript>Please enable JavaScript to play Dev Life.</noscript>
+<script type="module" src="./life.mjs"></script>
+</body>
+</html>
