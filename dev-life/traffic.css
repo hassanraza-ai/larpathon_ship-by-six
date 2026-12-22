@@ -1,0 +1,32 @@
+.tf-game{container-type:inline-size;max-width:850px;margin:auto;color:var(--paper);font:600 15px/1.25 var(--body);text-align:center;user-select:none}
+.tf-game *{box-sizing:border-box}
+.tf-rule{font-size:clamp(14px,3.4cqw,17px);text-wrap:balance}
+.tf-hud,.tf-server span{display:flex;align-items:center;justify-content:space-between}
+.tf-hud{margin:10px auto 7px;font:700 clamp(15px,4cqw,22px)/1 var(--pixel)}
+.tf-score{color:var(--mint)}
+.tf-streak{color:var(--gold)}
+.tf-load{font:700 clamp(12px,3cqw,16px)/1 var(--mono)}
+.tf-clock{background:#100a23;padding:2px;box-shadow:0 0 0 1px #604986;position:relative}
+.tf-clock i{display:block;transform-origin:left;height:7px;background:var(--gold)}
+.tf-game canvas{display:block;width:100%;height:clamp(242px,49cqw,288px);image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.tf-servers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1.5cqw,12px);margin-top:5px}
+.tf-servers .tf-server{font:700 clamp(16px,4.6cqw,22px)/1 var(--pixel);padding:clamp(6px,1.5cqw,11px);color:var(--mint);appearance:none;cursor:pointer;touch-action:manipulation;background:#263c4d;border:2px solid #4f8b94;box-shadow:inset 0 3px #fff1,0 3px #120923;border-radius:5px}
+.tf-server[data-safe=false]{color:var(--pink);background:#542743;border-color:#984869}
+.tf-server[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:#ffe8a4;box-shadow:inset 0 -3px #b36c32,0 3px #120923}
+.tf-server[aria-pressed=true][data-safe=false]{background:var(--pink);border-color:#ffc3dc;box-shadow:inset 0 -3px #8e3159,0 3px #120923}
+.tf-server kbd{display:block;padding:1px 5px;border:1px solid;border-radius:3px;font:700 clamp(11px,2.5cqw,14px)/1.1 var(--mono)}
+.tf-server .tf-heat{margin-top:7px;padding:3px;gap:3px;background:var(--ink)}
+.tf-heat i{flex:1;height:clamp(8px,2cqw,12px);background:#473971}
+.tf-heat .tf-on{background:var(--mint)}
+.tf-server[data-safe=false] .tf-on{background:var(--pink)}
+.tf-server:focus-visible{outline:2px solid var(--paper);outline-offset:1px}
+.tf-note{font:700 clamp(14px,3.7cqw,19px)/1.15 var(--pixel);margin-top:13px;color:var(--mint);text-wrap:balance;min-height:1.15em}
+.tf-note[data-warn=true]{color:var(--pink)}
+@container(max-width:370px){
+  .tf-game canvas{height:clamp(206px,73cqw,246px)}
+  .tf-server kbd{padding:1px 4px}
+  .tf-note{min-height:2.3em}
+}
+@media(max-height:735px){
+  .tf-game canvas{height:clamp(180px,34vh,246px)}
+}

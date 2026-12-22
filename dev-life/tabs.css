@@ -195,3 +195,35 @@
   25% {translate:-5px 0}
   75% {translate:5px 0}
 }
+
+.tb-game {position:relative}
+.tb-desktop {position:relative;isolation:isolate;overflow:hidden}
+.tb-desktop::before {
+  content:'';
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:radial-gradient(ellipse at 50% 65%,#795cbe4a,transparent 74%);
+}
+.tb-window {transition:border-color .13s,background-color .13s,box-shadow .13s}
+.tb-game .tb-gone {gap:7px}
+.tb-gone svg {width:25px;height:25px;color:var(--mint);opacity:.8;filter:drop-shadow(0 3px var(--ink))}
+.tb-game .tb-original:not(.tb-oops) {box-shadow:0 0 18px #66f3c24a,inset 0 -4px #251f4a}
+.tb-prize,.tb-bit {position:absolute;pointer-events:none;z-index:4}
+.tb-prize {font-size:34px;filter:drop-shadow(0 4px var(--ink))}
+.tb-bit {width:6px;height:6px;background:var(--mint)}
+.tb-bit:nth-of-type(2n) {background:var(--gold)}
+.tb-bit:nth-of-type(3n) {background:#ffa0cb}
+@media (prefers-reduced-motion:no-preference) {
+  .tb-game[data-phase=study] .tb-app {animation:tb-float 2s steps(8) infinite}
+  .tb-game[data-phase=study] .tb-window:nth-child(even) .tb-app {animation-delay:-.7s}
+  .tb-game[data-phase=play] .tb-desktop::before {animation:tb-pop .48s ease-out}
+  .tb-game[data-phase=clear] .tb-original .tb-app {animation:tb-popcard .44s ease-out}
+  .tb-game[data-phase=play] .tb-window:nth-child(even) {animation-delay:.05s;animation-fill-mode:backwards}
+  .tb-game .tb-window:enabled:hover .tb-chrome .ico {transform:scale(1.1)}
+}
+@keyframes tb-float {0%,100% {translate:0 -2px} 50% {translate:0 3px}}
+@keyframes tb-pop {from {background-color:#a582ff44} to {background-color:transparent}}
+@keyframes tb-popcard {50% {scale:1.13;translate:0 -3px}}
+.tb-frozen *,.tb-frozen *::before {animation-play-state:paused!important}

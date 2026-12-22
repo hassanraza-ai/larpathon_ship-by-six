@@ -116,6 +116,7 @@ export function setSound(value) {
 
 const tunes = {
   tap:[74], open:[62,69,74], good:[74,81], bad:[51,45],
+  ding:[81], level:[69,73,76,81], unlock:[54,61,69,73,76,81], tick:[91],
   coffee:[67,71,74,79], win:[62,66,69,74,78], ship:[50,57,62,66,69,74,78,81,86]
 }
 export function sound(name) {
@@ -124,6 +125,19 @@ export function sound(name) {
   if (!audio) return
   if (!fxBus) fxBus = bus(.38)
   const t = audio.currentTime + .005
+  if (name === 'tick') return tone(fxBus,t,89,.046,.12,'sine',79)
+  if (name === 'ding') {
+    tone(fxBus,t,81,.23,.13,'sine')
+    tone(fxBus,t,93,.085,.04,'triangle')
+    return
+  }
+  if (name === 'rain') {
+    for (let i=0; i<24; i++) {
+      const note = 72 + Math.floor(Math.random()*26)
+      tone(fxBus,t+i*.04+Math.random()*.03,note,.06,.024,'sine',note-7)
+    }
+    return
+  }
   if (name === 'cat') {
     tone(fxBus,t,69,.115,.25,'triangle',79)
     tone(fxBus,t+.095,79,.27,.28,'triangle',68)

@@ -42,7 +42,7 @@ export async function card(shift){
     g.drawImage(star,820,670,68,68)
     print(score(shift)+' XP',1155,722,57,gold,'right')
   }else{
-    print('8 mini-games   •   1 developer   •   1 deadline',600,778,40,paper,'center')
+    print('12 mini-games   •   1 developer   •   1 deadline',600,778,40,paper,'center')
   }
   return canvas
 }

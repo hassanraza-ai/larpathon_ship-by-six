@@ -33,3 +33,25 @@ test('Relaxed mode adds room, and exceeding the move limit never blocks completi
   assert.equal(board(1,1,true).budget,budget+7)
   assert.deepEqual([0,1,8,9,50].map(n=>reward({moves:budget+n,budget})),[3,2,2,1,1])
 })
+
+import {rotate,undo} from './deps.mjs'
+
+test('Undo restores every rotation in reverse order and preserves hint charges',()=>{
+  const s=board(419,3)
+  const start=s.chips.slice()
+  assert.equal(rotate(s,s.source),false)
+  s.moves+=2
+  const indexes=[]
+  for(let i=0;i<s.chips.length;i++)if(rotate(s,i))indexes.push(i)
+  assert.equal(s.moves,indexes.length+2)
+  for(const i of indexes.reverse())assert.equal(undo(s),i)
+  assert.deepEqual(s.chips,start)
+  assert.equal(s.moves,2)
+  assert.equal(undo(s),undefined)
+})
+test('A power pulse follows reciprocal wires and ignores broken paths',()=>{
+  const depths=[]
+  const s={w:3,h:2,source:0,chips:[2,12,4,2,9,1]}
+  assert.deepEqual([...powered(s,depths)],[0,1,4,3])
+  assert.deepEqual([0,1,4,3,2,5].map(i=>depths[i]),[0,1,2,3,undefined,undefined])
+})

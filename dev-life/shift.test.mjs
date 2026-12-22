@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  roster, shift, time, tasks, count, ready, ended, shipped, bonus, score,
+  roster, catalog, gigs, takeGig, shift, time, tasks, count, ready, ended, shipped, bonus, score,
   audit, settle, incident, decide, rest, forecast
 } from './shift.mjs'
 
@@ -267,4 +267,33 @@ test('An in-progress day from the original six-game version keeps its lineup',()
   decide(s,0)
   assert.deepEqual(roster(s).map(t=>t.id),ids)
   assert.equal(ready(s,'tabs'),false)
+})
+
+test('Side gigs award only the resources that fit and never unlock deployment',()=>{
+  assert.equal(new Set(catalog.map(t=>t.id)).size,12)
+  for(const [id,g] of Object.entries(gigs)){
+    const s=shift(7)
+    settle(s,'scope',1)
+    assert.throws(()=>takeGig(s,id,1))
+    decide(s,0)
+    const before=structuredClone(s)
+    const result=takeGig(s,id,2)
+    assert.equal(s.elapsed,before.elapsed+10)
+    assert.equal(s.energy,Math.min(100,before.energy+g.energy))
+    assert.equal(s.debt,before.debt+g.debt)
+    assert.equal(s.score,before.score+g.xp)
+    assert.deepEqual(s.log.at(-1),result)
+    assert.equal(count(s),1)
+    assert.throws(()=>takeGig(s,'memory',3))
+    assert.equal(ready(s,'deploy'),false)
+  }
+})
+test('A side gig can run out the clock. Losing spends time but gives no reward',()=>{
+  const s={...shift(5),elapsed:530,energy:55}
+  assert.throws(()=>takeGig(s,'courier',2))
+  assert.throws(()=>takeGig(s,'build',4))
+  takeGig(s,'memory',0)
+  assert.ok(ended(s)&&!shipped(s))
+  assert.deepEqual([s.score,s.elapsed,s.energy],[0,540,55])
+  assert.throws(()=>takeGig({...s,gig:null},'build',3))
 })

@@ -1,6 +1,76 @@
 // Small original pixel sprites, drawn on integer grids.
 const colors={x:'#110f26',K:'#2a2349',s:'#65568e',l:'#b2a3e9',w:'#fff8e4',g:'#64f6bd',t:'#269e99',b:'#69d3ff',v:'#6352d3',y:'#ffd34d',o:'#ef8631',r:'#e4486b',p:'#ff83a9',u:'#a775fb',h:'#ab4e40'}
 const sprites={
+  build:`
+.........xxxxxx.
+........xwggggtx
+........xggxgxtx
+........xgggggtx
+.........xxxttx.
+..yyyyy.xggggx..
+......xxgggxttx.
+.ooo.xggggtx.xx.
+....xgtxgggx....
+.....xx.xttgx...
+...xxxxxx.xggx..
+..xgggggx..xgtx.
+..xgtxxx....xgx.
+...xx.......xggx
+.............xxx
+yyyyyyyyyyyyyyyy
+`,
+  memory:`
+...yy.yy.yy.yy..
+...oo.oo.oo.oo..
+.xxxxxxxxxxxxxx.
+.xwggggggggggtx.
+yxgxxxxxxxxxgtxy
+oxgxKKKKKKKxgtxo
+.xgxKbbKbbKxgtx.
+yxgxKbbKbbKxgtxy
+oxgxKKKKKKKxgtxo
+.xgxxxxxxxxxgtx.
+yxgtttttttttttxy
+oxxxxxxxxxxxxxxo
+...yy.yy.yy.yy..
+...oo.oo.oo.oo..
+`,
+  traffic:`
+.xxxxxxxxxxxxxx.
+xwllllllllllllsx
+xlKKKKKKKKKggKsx
+xlKKKKKKKKKggKsx
+xssssssssssssssx
+xxxxxxxxxxxxxxxx
+xwllllllllllllsx
+xlKKKKKKKKKyyKsx
+xlKKKKKKKKKyyKsx
+xssssssssssssssx
+xxxxxxxxxxxxxxxx
+xwllllllllllllsx
+xlKKKKKKKKKppKsx
+xlKKKKKKKKKppKsx
+xssssssssssssssx
+.xxxxxxxxxxxxxx.
+`,
+  courier:`
+xxxxxxxx....xxxxxxxx
+xwbbbbbx....xwbbbbbx
+...xx..........xx...
+...xx.xxxxxxxx.xx...
+..xxxxwlllllllxxxx..
+..xllxKggKKggKxllx..
+..xssxKggKKggKxssx..
+...xxxllllllllxxx...
+......xxxxxxxx......
+.......x....x.......
+......xxxxxxxx......
+......xyywwyyx......
+......xyywwyox......
+......xyyyyyox......
+......xoooooox......
+......xxxxxxxx......
+`,
   pad:`
 ...xxxxx....xxxxx...
 ..xwwwwwxxxxwwwwwx..

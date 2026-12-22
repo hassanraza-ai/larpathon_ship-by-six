@@ -50,6 +50,7 @@ export function closeTab(round,closed,name) {
 export function tabs(ctx) {
   const {root,signal,sound,relaxed} = ctx
   const rounds = tabRounds(ctx.seed,ctx.level)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const marks = []
   let phase, round, remaining, closed, frame, last, stopped = false
   const find = q => root.querySelector(q)
@@ -63,6 +64,31 @@ export function tabs(ctx) {
   const board = find('.tb-grid')
   const footer = find('.tb-bottom')
   const panel = find('.tb-game')
+  function burst(tab,win) {
+    if(reduced) return
+    const bounds=panel.getBoundingClientRect(), card=tab.getBoundingClientRect()
+    const originX=card.left-bounds.left+card.width/2
+    const originY=card.top-bounds.top+card.height/2
+    const destination=win ? find('.tb-stars').children[marks.length].getBoundingClientRect() : null
+    function trail(star,i) {
+      const pixel=document.createElement('span')
+      pixel.className=star?'tb-prize':'tb-bit'
+      if(star) pixel.innerHTML=icon('star')
+      pixel.style.left=originX+'px'
+      pixel.style.top=originY+'px'
+      panel.append(pixel)
+      const y=star ? destination.top-bounds.top-originY+12 : Math.sin(i*1.047)*36
+      const x=star ? destination.left-bounds.left-originX+12 : Math.cos(i*1.047)*card.width*.5
+      const animation=pixel.animate([
+        {transform:'translate(-50%,-50%) scale(.5)',opacity:1},
+        {transform:`translate(calc(-50% + ${x*.45}px),calc(-50% + ${y*.5-16}px)) scale(1)`,opacity:1,offset:.5},
+        {transform:`translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(.7)`,opacity:0}
+      ],{duration:star?580:310,easing:'ease-out'})
+      animation.onfinish=()=>pixel.remove()
+    }
+    for(let i=0;i<6;i++) trail(false,i)
+    if(win)trail(true)
+  }
   function header(){
     find('.tb-stars').innerHTML = rounds.map((_,i) => {
       const symbol = marks[i]===false ? 'close' : 'star'
@@ -110,7 +136,7 @@ export function tabs(ctx) {
   function recall(keyboard) {
     if (phase!=='study') return
     phase = 'play'
-    sound('tap')
+    sound('open')
     prompt('Close only the new tabs', 'Leave the ones you memorized open.')
     grid(round.cards,false)
     footer.innerHTML = `<span>Tap a tab or press 1–${round.cards.length}</span><strong aria-live="polite"></strong>`
@@ -129,12 +155,13 @@ export function tabs(ctx) {
     closed = outcome.closed
     const tab = board.children[index]
     const missed = outcome.state==='miss'
-    sound(missed?'bad':'good')
+    sound(missed?'bad':outcome.state==='clear'?'level':'ding')
     if (!missed) {
+      burst(tab,outcome.state==='clear')
       tab.disabled = true
       tab.classList.add('tb-gone')
       tab.setAttribute('aria-label',name+' closed')
-      tab.innerHTML = '<span>Closed</span>'
+      tab.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 7h3v2h2v2h1V9h2V7h2V5h2V3h4v4h-2v2h-2v2h-2v2H8v2H4v-2H2v-2H0z"/></svg><span>Closed</span>'
     }
     if (outcome.state==='play') {
       update()
@@ -169,6 +196,7 @@ export function tabs(ctx) {
     else choose(Number(button.dataset.index),e.detail===0)
   },{signal})
   document.addEventListener('keydown',e=>{
+    if (e.repeat && e.key==='Enter' && panel.contains(e.target)) e.preventDefault()
     if (paused() || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return
     if (phase==='play' && /^[1-8]$/.test(e.key)) choose(Number(e.key)-1,false)
     if (phase==='study' && e.key==='Enter' && (!e.target.closest('button') || e.target.closest('.tb-ready'))) {
@@ -178,6 +206,7 @@ export function tabs(ctx) {
   },{signal})
   function tick(now) {
     if (signal.aborted || stopped) return
+    if (panel.classList.contains('tb-frozen')!==paused()) panel.classList.toggle('tb-frozen',paused())
     const dt = Math.max(0,Math.min(100,now-last))
     last = now
     if (!paused() && phase!=='play' && !(phase==='study' && relaxed)) {

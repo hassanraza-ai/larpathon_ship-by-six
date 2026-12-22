@@ -89,3 +89,110 @@
   .mg-site .mg-rack button{font-size:12px}
   .mg-traffic,.mg-traffic b{font-size:12px}
 }
+
+/* Patch bay. Leave space below each row for the live cable. */
+.mg-switch{position:relative;isolation:isolate;row-gap:9px;padding-bottom:17px}
+.mg-chain{color:var(--gold)}
+.mg-low{color:var(--pink)}
+.mg-name{position:relative;padding:0 3px 4px;background:#17132e;box-shadow:inset 0 0 0 2px #493d68,0 2px #100c24;border-radius:4px}
+.mg-conflict .mg-name{box-shadow:inset 0 0 0 2px #a33b6f,0 2px #100c24}
+.mg-block{font-size:0;border:2px solid #443859;background:repeating-linear-gradient(135deg,#1b1631 0 5px,#251e40 5px 9px);box-shadow:inset 0 3px #130f26}
+.mg-block:after{content:'';width:24%;height:4px;border-top:2px solid #504561;border-bottom:2px solid #504561}
+.mg-file{padding:3px 0;background:#19142f;border-radius:4px;border-top:3px solid #4f416a}
+.mg-file[data-state=set]{border-color:var(--mint)}
+.mg-file[data-state=hot]{border-color:var(--pink);background:#401f41}
+.mg-file[data-state=free]{border-color:var(--gold)}
+.mg-cables{overflow:visible;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;color:var(--mint)}
+.mg-cables [data-state=hot]{color:var(--pink)}
+.mg-game .mg-port{position:relative}
+.mg-port i{display:grid;place-items:center;width:29px;height:29px;border-width:2px}
+.mg-port kbd{color:var(--paper);font:700 14px/1 var(--mono)}
+.mg-port[data-state=empty]:before,.mg-port[data-state=empty]:after{content:'';position:absolute;left:7%;width:3px;height:3px;background:#9685ba;box-shadow:0 1px #342949}
+.mg-port[data-state=empty]:after{left:auto;right:7%}
+.mg-glitter,.mg-glitter i,.mg-payoff{pointer-events:none;position:absolute;left:50%;top:50%;z-index:1}
+.mg-glitter i{opacity:0;width:4px;height:5px;background:var(--gold)}
+.mg-glitter i:nth-child(3n+1){background:var(--paper)}
+.mg-glitter i:nth-child(3n+2){background:var(--mint)}
+.mg-payoff{padding:6px 16px 10px;transform:translate(-50%,-35%) rotate(-4deg);color:var(--ink);background:var(--gold);font:700 clamp(26px,7cqw,38px)/1 var(--pixel);box-shadow:0 0 0 4px var(--ink),0 6px 0 4px #bf6c30,0 10px 0 4px var(--ink)}
+.mg-payoff .mg-glitter{transform:scale(2.5)}
+.mg-game.mg-paused *,.mg-game.mg-paused *:after,.mg-game.mg-paused *:before{animation-play-state:paused!important}
+@container(max-width:540px){
+ .mg-bot{width:31px}
+ .mg-name{font-size:12px}
+ .mg-hud{font-size:11px}
+}
+@media (pointer:coarse){
+ .mg-keys{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+ .mg-port[data-state=hot] .mg-glitter i{animation:mg-spray 1.2s var(--d) steps(8) infinite}
+ .mg-signal{animation:mg-packet .7s linear infinite}
+ .mg-merged .mg-bot{animation:mg-jump .36s steps(6) alternate infinite}
+ .mg-row:not(.mg-conflict) .mg-eyes,.mg-site[data-state=ready] .mg-eyes{transform-box:fill-box;transform-origin:center;animation:mg-blink 3.6s steps(1) infinite}
+ .mg-row:nth-child(odd) .mg-eyes,.mg-site:nth-child(odd) .mg-eyes{animation-delay:-1.6s}
+ .mg-payoff{animation:mg-score .85s cubic-bezier(.22,.96,.35,1.2) both}
+ .mg-payoff .mg-glitter i,.mg-site[data-state=live] .mg-glitter i{animation:mg-spray .58s var(--d) steps(12) both}
+ .mg-crash,.mg-site[data-state=alarm] .mg-rack{animation:mg-shake .25s steps(3)}
+ .mg-merged .mg-port[data-state=set]{animation:mg-charge .7s ease-out}
+ .mg-low{animation:mg-pulse .38s steps(2) infinite alternate}
+}
+@keyframes mg-jump{to{transform:translateY(-6px) rotate(7deg)}}
+@keyframes mg-charge{0%{filter:brightness(1.6)}45%{box-shadow:0 0 15px #66f3c290}}
+@keyframes mg-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes mg-blink{0%,94%,100%{transform:scaleY(1)}95%,98%{transform:scaleY(.15)}}
+@keyframes mg-packet{to{stroke-dashoffset:-43}}
+@keyframes mg-spray{0%{opacity:0;transform:translate(0,0)}18%{opacity:1}72%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes mg-score{0%{transform:translate(-50%,-20%) scale(.35)}20%,80%{transform:translate(-50%,-42%) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-54%) rotate(-4deg)}}
+
+/* Friday skyline, airborne courier and rollout effects. */
+.mg-sky{overflow:hidden;background:linear-gradient(#39276b,#af578f 44%,#ff9d6e 72%,#ffcf91)}
+.mg-sky.mg-danger{background:linear-gradient(#531238,#b52a65 55%,#fc834a)}
+.mg-launch{height:clamp(80px,14cqw,105px);position:relative;display:flex;align-items:flex-end;justify-content:center}
+.mg-launch .mg-tower{margin:0;height:83%;max-width:90%}
+.mg-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mg-fx i{position:absolute;left:50%;width:4px;height:7px;background:var(--gold);opacity:0}
+.mg-fx i:first-child{margin-left:-25%}
+.mg-fx i:last-child{margin-left:25%}
+.mg-banner{position:absolute;top:0;left:50%;transform:translateX(-50%);font:700 clamp(13px,3.6cqw,18px)/1.15 var(--pixel);color:var(--paper);background:var(--ink);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.mg-banner:empty,.mg-happy,.mg-site[data-state=live] .mg-eyes{display:none}
+.mg-site[data-state=live] .mg-happy{display:block}
+.mg-site[data-state=alarm] .mg-banner{background:var(--pink);color:var(--ink)}
+.mg-site[data-state=live] .mg-banner{background:var(--mint);color:var(--ink)}
+.mg-site button kbd{display:inline-block;color:inherit;font:700 .75em/1 var(--mono);border:1px solid currentColor;border-radius:3px;padding:2px 4px;opacity:.8}
+.mg-site button:disabled kbd{opacity:.55}
+.mg-site[data-state=alarm] .mg-trace{background:#300f27}
+.mg-site[data-state=live] .mg-trace{background:#112e32}
+.mg-site[data-state=live] .mg-state{color:var(--mint)}
+.mg-site[data-state=live] .mg-rack{background:#1a393e}
+.mg-site[data-state=alarm] .mg-rack{background:#401d38}
+.mg-site .mg-steps{position:relative}
+.mg-site[data-state=scan] .mg-tower{filter:drop-shadow(0 -2px 4px #ffdc8166)}
+.mg-deploy .mg-bar{position:relative}
+.mg-deploy .mg-bar:before,.mg-deploy .mg-bar:after{content:'';position:absolute;top:-1px;bottom:-1px;left:55%;width:2px;background:var(--ink);z-index:1}
+.mg-deploy .mg-bar:after{left:85%}
+@container(max-width:540px){.mg-site button kbd{display:none}}
+@media(pointer:coarse){.mg-site button kbd{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .mg-sky{transition:filter .35s ease}
+ .mg-clouds{animation:mg-drift 40s linear infinite}
+ .mg-ship{animation:mg-fly 10s linear infinite}
+ .mg-train{animation:mg-rail 7.5s linear infinite}
+ .mg-sun{animation:mg-set 26s linear forwards}
+ .mg-led{animation:mg-light 1.1s steps(1) infinite}
+ .mg-site:nth-child(odd) .mg-led{animation-delay:-.4s}
+ .mg-site[data-state=scan] .mg-eyes{animation:mg-reading 1.3s steps(3) infinite alternate}
+ .mg-site[data-state=scan] .mg-fx i{animation:mg-uplink 1.05s steps(20) infinite}
+ .mg-site[data-state=alarm] .mg-fx i{width:7px;background:#ff826e;box-shadow:0 -5px #ffdc62;animation:mg-uplink .7s steps(12) infinite}
+ .mg-site[data-state=patch] .mg-fx i{height:5px;width:5px;background:var(--mint);animation:mg-uplink .8s steps(15) reverse infinite}
+ .mg-site .mg-fx i:nth-child(2){animation-delay:-.33s}
+ .mg-site .mg-fx i:last-child{animation-delay:-.66s}
+ .mg-site .mg-banner:not(:empty){animation:mg-burst .35s steps(5)}
+}
+@keyframes mg-drift{to{transform:translateX(-300px)}}
+@keyframes mg-fly{0%{transform:translate(-28px,3px)}22%{transform:translate(51px,0)}50%{transform:translate(149px,8px)}100%{transform:translate(328px,2px)}}
+@keyframes mg-rail{0%{transform:translateX(300px)}54%,100%{transform:translateX(-68px)}}
+@keyframes mg-set{to{transform:translateY(14px)}}
+@keyframes mg-light{0%,40%,58%,100%{opacity:1}41%,52%,88%{opacity:.2}}
+@keyframes mg-reading{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@keyframes mg-uplink{0%{top:78%;opacity:0}38%{opacity:.95}100%{top:-3%;opacity:0}}
+@keyframes mg-burst{from{transform:translate(-50%,14px) scale(.7)}to{transform:translate(-50%,0)}}

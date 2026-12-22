@@ -1,0 +1,34 @@
+#post{position:absolute;width:8%;height:12%;translate:-50% -50%}
+#plant{left:88%;top:50%;width:11%;height:20%}
+#radio{left:10%;top:20%;width:8%;height:10%}
+#plant span{left:auto;right:0;transform:none}
+#post span{top:100%;bottom:auto}
+.hotspot span{pointer-events:none}
+#gigs{position:absolute;right:var(--pad);top:clamp(22px,3.5vh,36px);border-color:var(--gold);color:var(--gold);background:#211b3bf5}
+#gigs.spent{color:var(--dim);border-color:#665989}
+#gigs:hover,#gigs:focus-visible{background:#493968;color:var(--paper)}
+.gig-list .choice:not(:disabled):is(:hover,:focus-visible),.arcade-list .mission:is(:hover,:focus-visible){border-color:var(--mint)}
+.launch-game{width:100%;margin:16px auto;gap:12px;flex-basis:100%}
+.launch-game .ico{font-size:30px}
+.arcade-list .mission{min-width:0;scroll-margin-block:14px}
+@media(min-width:761px){
+ .arcade-list .mission{padding:clamp(6px,1.4vh,14px) 2px;gap:clamp(4px,.85vh,9px)}
+ .arcade-list .mission>.ico{font-size:clamp(32px,5.4vh,50px)}
+}
+@media(max-width:760px){
+ #gigs{top:14px;font-size:17px;gap:5px;padding:8px 10px;min-height:42px}
+ .debt{top:67px;left:auto;right:var(--pad);padding:6px 8px}
+ .arcade-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:0}
+ .arcade-list .mission{padding:7px 2px;gap:4px}
+ .arcade-list .mission>.ico{font-size:32px}
+ #radio,#plant{display:none}
+}
+@media(max-width:365px){
+ #gigs{font-size:16px;padding-inline:8px}
+ #gigs .ico,.tracker .ico-arrow{display:none}
+ .tracker>span{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .arcade-list .mission>.ico,.gig-list .choice b .ico{transition:translate .12s ease-out}
+ .arcade-list .mission:is(:hover,:focus-visible)>.ico,.gig-list .choice:is(:hover,:focus-visible) b .ico{translate:0 -3px}
+}
