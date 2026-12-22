@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offbeat</title>
+<style>
+@font-face{font-family:N;src:url(assets/nunito-latin-wght-normal.woff2);font-weight:200 1000}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 130%,#5f2463,#161530 65%);color:#effcfb;margin:0;display:grid;place-items:center;min-height:100dvh;font:800 17px N,sans-serif;user-select:none}
+main{width:min(94%,850px);text-align:center}header{display:flex;justify-content:space-between;font-size:15px;text-transform:uppercase;letter-spacing:2px}h1{font:1000 clamp(64px,13vw,136px)/1 N;letter-spacing:-.08em;margin:3vh 0;transform:skew(-8deg);text-shadow:0 6px #f74790}
+p{margin:12px auto;width:min(100%,560px)}b{color:#63ffc8}em{color:#ff77ac;font-style:normal}
+canvas{width:100%;display:block;margin:12px 0;border-radius:20px;background:#070823;border:2px solid #67517e;touch-action:none}
+button{color:#191035;background:#72ffc7;box-shadow:0 6px #33b5a2,0 4px 32px #66ffca29;min-width:230px;min-height:70px;font:1000 22px N;border:0;border-radius:40px;cursor:pointer;touch-action:manipulation;margin:12px}
+button:active{transform:translateY(4px);box-shadow:none}#feedback{height:36px;font:900 22px N}small{font-size:14px;color:#cebde5}
+</style>
+<main><header><b>100 BPM</b><span id="score">24 beats</span></header>
+<h1>Offbeat</h1><p id="copy">Every notification pulls me out of rhythm. <b>Tap on a mint note</b> when it crosses the ring. <em>Let pink pings pass.</em></p>
+<canvas width="1000" height="270"></canvas><div id="feedback">Find your flow</div>
+<button>Start track</button><p><small>Tap the button or press Space · 18 correct beats to ship</small></p></main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),btn=$('button')
+let audio,zero,playing=false,beat=[],points,combo,best,now,hit=-1
+const mint='#72ffc7',pink='#ff679f'
+function note(f,t,d,v){
+ if(!audio)return
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.connect(g);g.connect(audio.destination);o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)
+}
+function draw(t){
+ c.clearRect(0,0,1000,270);c.lineWidth=4
+ for(let i=0;i<65;i++){
+  const h=10+55*Math.abs(Math.sin(i*.8+t*4)*Math.sin(i*.26+t))
+  c.fillStyle='#292349';c.fillRect(i*16,135-h,9,h*2)
+ }
+ c.fillStyle='#ffffff44';c.fillRect(0,133,1000,4)
+ c.strokeStyle=t-hit<.18?mint:'white';c.beginPath();c.arc(180,135,59,0,7);c.stroke()
+ c.fillStyle='white';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('▼',180,56)
+ for(const b of beat){
+   const x=180+(b.t-t)*287
+   if(x<-40||x>1040)continue
+   c.globalAlpha=b.done?.18:1;c.fillStyle=b.good?mint:pink
+   c.beginPath();c.arc(x,135,39,0,7);c.fill()
+   c.fillStyle='#0d1029';c.font='bold 50px sans-serif';c.fillText(b.good?'♪':'×',x,152)
+ }
+ c.globalAlpha=1
+}
+function start(){
+ try{audio??=new AudioContext();audio.resume()}catch{}
+ points=best=combo=0;hit=-1;zero=performance.now()/1000;playing=true
+ beat=Array.from('111011011001101011010111',(v,i)=>({t:1.8+i*.6,good:v==='1',done:false}))
+ if(audio){
+   const origin=audio.currentTime
+   for(let i=-3;i<24;i++){
+     const t=origin+1.8+i*.6
+     note(i<0?660:[130.8,164.8,196,146.8][Math.floor(i/4)%4],t,.39,.22)
+     note(880,t+.3,.045,.05)
+   }
+ }
+ $('#feedback').textContent='Three count-in beats…';$('#score').textContent='0 / 24';btn.textContent='TAP';requestAnimationFrame(loop)
+}
+function mark(b,ok,text){
+ b.done=true;if(ok){combo++;points++;best=Math.max(best,combo)}else combo=0
+ $('#feedback').textContent=text+(combo?'  ×'+combo:'')
+ $('#feedback').style.color=ok?mint:pink
+ $('#score').textContent=points+' / 24'
+}
+function tap(){
+ if(!playing)return start()
+ const t=performance.now()/1000-zero
+ if(t<1.55)return
+ const b=beat.find(q=>!q.done&&Math.abs(q.t-t)<.17)
+ if(!b){
+   const next=beat.find(q=>!q.done&&q.t>t)
+   if(next)mark(next,false,'Rushed')
+   return
+ }
+ hit=t;mark(b,b.good,b.good?'In flow':'Distracted')
+ if(audio)note(b.good?523:83,audio.currentTime,.21,.16)
+}
+function loop(){
+ now=performance.now()/1000-zero
+ for(const b of beat)if(!b.done&&b.t+.17<now)mark(b,!b.good,b.good?'Missed':'Ignored')
+ draw(now)
+ if(now<16.45)return requestAnimationFrame(loop)
+ playing=false;btn.textContent='Play again'
+ $('#feedback').textContent=(points>=18?'Shipped!':'Try once more')+' · Best streak '+best
+}
+btn.onpointerdown=e=>{e.preventDefault();tap()};btn.onclick=e=>{if(!e.detail)tap()}
+$('canvas').onpointerdown=()=>{if(playing)tap()}
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)tap()}}
+beat=[0,.6,1.2,1.8,2.4].map((t,i)=>({t,good:i!==2}));draw(0)
+</script></html>

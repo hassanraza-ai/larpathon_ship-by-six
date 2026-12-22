@@ -1,5 +1,2 @@
-# Ship by Six
-
-A tugboat arcade game about the last three hours before a deadline. Tow the essentials, decide which extra features are worth their weight, and reach port before 6 PM.
-
-Built from a blank repository for Larpathon on December 22, 2026. Title illustration and island sprites generated with OpenAI image generation. Lilita One and Nunito are distributed under the SIL Open Font License, included in assets.
+# Offbeat
+A one-button rhythm game about tuning out pings. Open index.html in a browser and press Space or tap in time with the mint notes. Do nothing on pink beats. A regular Web Audio pulse and visible beat markers give two ways to follow the track. The chart includes 24 beats, a 170 ms timing window on either side, and a 75% pass mark. No external model. Fonts under OFL in assets.
