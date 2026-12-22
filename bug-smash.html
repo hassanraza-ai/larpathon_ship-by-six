@@ -1,0 +1,63 @@
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Objection! • Bug Smash</title>
+<meta name="description" content="Smash Model 404's wrong answers before buggy code ships. Four arcade missions and a code courtroom.">
+<meta name="theme-color" content="#161321"><link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/witness.webp" as="image"><link rel="stylesheet" href="arcade/game.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M2 9h5l5-5v16l-5-5H2z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="quiet" viewBox="0 0 24 24"><path d="M2 9h5l5-5v16l-5-5H2z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 22 2 12Q-2 5 5 2Q9 1 12 5Q15 1 19 2Q26 5 22 12Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="5"/></symbol>
+  <symbol id="hammer" viewBox="0 0 120 120"><g stroke="#191522" stroke-width="5" stroke-linejoin="round"><path d="m11 100 51-54 10 11-50 54Q6 117 11 100" fill="#b75320"/><path d="M16 100 60 54" stroke="#ffbf54" stroke-width="3"/><path d="m39 22 21-18 56 55-22 20z" fill="#94402a"/><path d="m47 16 8-8 55 54-8 7" stroke="none" fill="#e88c46"/><path d="M52 37 74 15l24 24-22 22z" fill="#ffc632"/><path d="m63 27 6-6 22 22-6 6" stroke="none" fill="#ffef8a"/><path d="M34 26 57 3l10 10-23 23ZM83 75l23-24 11 10-24 24Z" fill="#ffd02c"/></g></symbol>
+</svg>
+<div class="utility"><button id="sound" aria-label="Toggle sound"></button><button id="explain" aria-label="How to play">?</button><button id="pauseBtn" aria-label="Pause" hidden><svg><use href="#pause"/></svg></button></div>
+<main id="intro">
+  <div class="poster"></div>
+  <div class="splash">
+    <div class="lockup"><span class="slip">THE AI CODE COURT</span><h1>Objection!</h1><div class="sub">Bug Smash</div><svg><use href="#hammer"/></svg></div>
+    <p>Stop 404’s bugs before the city goes live!<br><b>Smash wrong answers.</b> Let correct ones pass.</p>
+    <div id="menu">
+      <button class="action" id="start">▶︎ &nbsp; Start mission 1</button>
+      <button id="map">Mission select</button>
+      <a href="trial.html" id="trial">Code trials <span style="font-family:sans-serif">↗</span></a>
+    </div>
+    <div id="best"></div>
+  </div>
+</main>
+<main id="game" hidden>
+  <header>
+    <button class="logo" aria-label="Main menu">Objection!</button>
+    <div class="mission" id="mission"></div>
+    <div id="hearts"></div>
+    <strong id="points"></strong>
+  </header>
+  <div class="world">
+    <section class="arena">
+      <canvas id="villain" width="600" height="660" aria-label="Model 404, a robot lawyer in court"></canvas>
+      <div class="meter">
+        <div><strong>MODEL 404</strong><span id="hp"></span></div>
+        <div id="bar"></div>
+      </div>
+      <span id="district"></span><div class="bubble" id="speech"></div>
+    </section>
+    <div class="machine">
+      <div class="marquee"><div><h2 id="rule"></h2><div id="goal"></div></div><button id="freeze"><span>❄ Slow time</span><span id="charge"></span></button></div>
+      <div class="belt">
+        <div id="rows"></div>
+        <div id="bots"></div>
+        <div id="guide"></div>
+        <div class="line"><span>RELEASE LINE</span></div>
+        <div id="message" role="status"></div>
+      </div>
+      <div id="keys"></div>
+    </div>
+  </div>
+</main>
+<div id="fx"></div>
+<dialog><h2 id="headline"></h2><div id="details"></div><div id="actions"></div></dialog>
+<script type="module" src="arcade/game.mjs"></script>
+</body></html>

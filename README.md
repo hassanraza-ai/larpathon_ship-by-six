@@ -1,6 +1,18 @@
+# Dev Life · Ship by 6 PM
+
+**[Play Dev Life](https://hassanraza-ai.github.io/larpathon_ship-by-six/)** · [Game guide, design and tests](dev-life/README.md)
+
+You have one workday to ship a release. Triage pings, challenge an AI patch, untangle competing edits and roll out safely across three regions. Six missions share one clock and energy bar. Click the monitor to start or open the mission log to choose your own order.
+
+## More games from the team
+
+[Bug Smash](https://hassanraza-ai.github.io/larpathon_ship-by-six/bug-smash.html) · [Code Trials](https://hassanraza-ai.github.io/larpathon_ship-by-six/trial.html) · [Big O](https://hassanraza-ai.github.io/larpathon_ship-by-six/big-o/) · [Git Mystery](https://hassanraza-ai.github.io/larpathon_ship-by-six/git-mystery/)
+
+---
+
 # OBJECTION! • Bug Smash
 
-[Play Bug Smash](https://hassanraza-ai.github.io/larpathon_ship-by-six/) · [Play Code Trials](https://hassanraza-ai.github.io/larpathon_ship-by-six/trial.html) · Larpathon, December 22, 2026
+[Play Bug Smash](https://hassanraza-ai.github.io/larpathon_ship-by-six/bug-smash.html) · [Play Code Trials](https://hassanraza-ai.github.io/larpathon_ship-by-six/trial.html) · Larpathon, December 22, 2026
 
 When a deadline is close, a confident AI answer can be more persuasive than a passing test. You’re Compiler City’s last reviewer. Model 404 skipped testing to meet the midnight release. Stop the bugs, repair each outage, and decide what happens to 404.
 
