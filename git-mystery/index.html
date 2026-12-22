@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad Commit • A Git Murder Mystery</title>
+<link rel="preload" as="image" href="detective.webp">
+<style>
+@font-face{font-family:F;src:url(fraunces-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:T;src:url(special-elite-latin-400-normal.woff2)}
+@font-face{font-family:M;src:url(../assets/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+@font-face{font-family:A;src:url(../assets/archivo-latin-wght-normal.woff2);font-weight:100 900}
+:root{--ivory:#ffeac2;--gold:#ffb049;--red:#aa2a14;--green:#1e6654;--ink:#1c2825}
+*{box-sizing:border-box}body{margin:0;color:var(--ivory);background:#07181b;font:510 clamp(15px,1.16vw,20px)/1.45 A,sans-serif}
+h1,h2,h3,p{margin:0}
+button{touch-action:manipulation;cursor:pointer;background:none;color:inherit;font:700 1em A;border:1px solid;border-radius:4px;padding:.66em 1em;transition:background .12s,transform .15s}
+button:enabled:hover{transform:translateY(-2px);filter:brightness(1.08)}button:enabled:active{transform:translateY(1px)}
+button:disabled{cursor:default}button:focus-visible{outline:3px solid #148ea6;outline-offset:3px}
+[hidden]{display:none!important}
+.primary{background:var(--gold);color:#142323;border:0;box-shadow:0 4px #9e4627;padding:1em 1.5em;font:850 1.03em A}
+.title{position:relative;min-height:100svh;display:flex;align-items:center;padding:6vw 8vw;isolation:isolate;overflow:hidden}
+.title:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#041317e8,transparent 74%),url(detective.webp) 61% center/cover;z-index:-2}
+.title:after{content:'';inset:0;position:absolute;z-index:-1;pointer-events:none;background:repeating-linear-gradient(111deg,transparent 0 12px,#7c9ea21a 13px, transparent 14px 22px);mask-image:linear-gradient(110deg,transparent 34%,black 60%,transparent 87%);animation:rain 1.3s infinite linear}
+@keyframes rain{to{background-position:0 307px}}
+.title div{max-width:min(47vw,700px)}.title p{max-width:31em;font-size:1.18em;margin-bottom:1.5em;color:#ffefd3}
+small{font:400 1em T;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+h1{font:900 clamp(82px,9.8vw,184px)/.81 F;letter-spacing:-.058em;margin:.2em 0 .26em;text-shadow:2px 4px #031312}
+h1 span{color:var(--gold);display:block}
+#sound{position:absolute;z-index:5;right:3vw;top:20px;border-color:#ffffff54;background:#061417cc;font-size:.83em}
+#desk{min-height:100svh;position:relative;padding-bottom:3vh;background:radial-gradient(ellipse at 50% 0,#284444,#091a1e)}
+.banner{position:relative;isolation:isolate;background:linear-gradient(90deg,#061519 4%,#07191cbb 40%,#07181b00 72%),url(detective.webp) 50% 32%/cover;min-height:clamp(210px,30svh,340px);display:grid;align-items:center;border-bottom:1px solid #f7b05b6e}
+.wrap{margin:0 auto;width:min(1080px,92%)}
+.banner div{padding:2.4em 0 3.4em}
+h2{font:850 clamp(30px,4vw,63px)/1.04 F;letter-spacing:-.04em;margin:.13em 0}
+.banner p{max-width:61%;font-size:1.05em;color:#fff8e5}
+.sheet{position:relative;background:#f5e5c3;color:var(--ink);border-radius:4px;box-shadow:0 12px 30px #0003,0 4px #bfa37c;margin-top:-32px;padding:clamp(18px,2.4vw,33px);border:1px solid #ddc998}
+.sheet:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.26;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23s)' d='M0 0h160v160H0z'/%3E%3C/svg%3E") 0 0 / 170px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.8em;flex-wrap:wrap}
+h3{font:800 1.6em F;letter-spacing:-.04em}
+#budget{font:800 .86em M;color:#772914;text-transform:uppercase}
+#subtitle{margin-top:.4em}
+#ruler{display:flex;gap:2px;margin:1.35em 0 .6em}
+#ruler span{height:15px;background:#b1915f;flex:1;transition:background .26s}
+#ruler .passed{background:var(--green)}
+#ruler .failed{background:var(--red)}
+.markers{font:800 .86em M}
+.green{color:var(--green)}.red{color:var(--red)}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:1.25em 0}
+#grid button{font:750 .93em M;border:1.5px solid #60553d;padding:.8em .1em;background:#fff5de;box-shadow:0 3px #cdb891}
+#grid button:hover,#grid button.suggest{background:#ffd36c}
+#grid button:disabled{opacity:.58;border-color:#ad956e;box-shadow:none}
+#grid button.failed{color:var(--red);opacity:1;background:#f5c1a7}
+#grid button.passed{color:#135440;opacity:1;background:#acdaba}
+#grid.dense{grid-template-columns:repeat(16,1fr);gap:5px}
+#grid.dense button{padding:.4em .1em;font-size:.82em}
+#grid.tight{gap:4px}#grid.tight button{padding:.28em .1em}
+#trace,#clue{font:800 .88em M;padding:.68em .95em;background:var(--ink);color:#fff2d4;overflow-wrap:anywhere}
+#clue b{color:#ffbc50}
+#tip{font:620 .96em/1.4 A;flex:1}
+#guide{display:flex;align-items:center;gap:1em;margin-top:1.2em}
+#guide button{font-size:.86em}
+#file p{margin:.72em 0}
+#file code{font:650 .91em M;overflow-wrap:anywhere}
+#file .diff{display:block;color:#19493a;width:100%;text-align:left;margin:.8em 0;padding:.9em;background:#fff6dc;box-shadow:0 2px #bda67b}
+#file .diff:hover{background:#ffdb8b}
+#file .primary{margin-top:.75em}
+footer{font-size:.88em;display:flex;gap:1em;align-items:center;margin-top:1.4em;color:#edce98}
+#pts{margin-right:auto;font:700 1em M}
+#file:not([hidden]){animation:reveal .32s ease-out}
+@keyframes reveal{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:760px){
+.title{align-items:flex-end;padding:6vh 6vw}.title:before{background:linear-gradient(0deg,#05171bf7 0%,#061519ca 36%,transparent 68%),url(detective.webp) 78% top/auto 73% no-repeat}
+.title div{max-width:100%}.title p{max-width:93%;font-size:1.02em}
+h1{font-size:clamp(64px,18vw,105px)}
+.banner{background-position:72% center;min-height:230px}
+.banner:after{content:'';z-index:-1;position:absolute;inset:0;background:#06151966}
+.banner p{max-width:100%;font-size:1em}
+.banner div{padding:3.7em 0 3em}
+small{font-size:.79em}#sound{top:10px}
+#grid{grid-template-columns:repeat(4,1fr);gap:6px}
+#grid.dense{grid-template-columns:repeat(8,1fr);gap:3px}
+#grid.dense button{font-size:clamp(10px,2.7vw,13px);padding:.72em 0}
+.markers{font-size:.76em}
+#guide{align-items:flex-start;flex-wrap:wrap}#tip{flex-basis:100%}
+footer{flex-wrap:wrap;gap:.5em}
+}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<button id="sound">Sound on</button>
+<section class="title">
+<div><small>A Git Murder Mystery</small><h1>BAD<span>COMMIT</span></h1>
+<p>Production went down at midnight. Four cold cases. One cat with a nose for bugs. Find the first broken build before you run out of tests.</p>
+<button class="primary" id="begin">Open the first case →</button></div>
+</section>
+<main id="desk" hidden>
+<div class="banner"><div class="wrap"><small id="num"></small><h2></h2><p id="story"></p></div></div>
+<div class="wrap">
+<div class="sheet">
+<div id="search">
+<div class="row"><h3>Find the first bad commit</h3><span id="budget"></span></div>
+<p id="subtitle">Pick a build to test. Once the bug appears, every later build fails too.</p>
+<div id="ruler"></div>
+<div class="row markers"><span id="low" class="green"></span><span id="suspects"></span><span id="high" class="red"></span></div>
+<div id="grid"></div>
+<div id="clue" role="status"></div>
+<div id="guide"><p id="tip"></p><button id="hint">Detective’s hint</button></div>
+</div>
+<div id="file" hidden></div>
+</div>
+<footer><span id="pts"></span><button id="restart">New investigation</button></footer>
+</div>
+</main>
+<script type="module" src="detective.mjs"></script></body></html>
