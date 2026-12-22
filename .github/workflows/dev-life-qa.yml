@@ -1,0 +1,28 @@
+name: Dev Life offline Chromium check
+on:
+  push:
+    branches: ['qa/dev-life-3659156']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify unchanged game source
+        run: test "$(git rev-parse HEAD:dev-life)" = "ab6290e6da72bb0b798136712e2729c14a5c9507"
+      - name: Prepare Playwright
+        run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/pip" install playwright==1.56.0
+      - name: Check the desktop and phone layouts
+        run: '"$RUNNER_TEMP/env/bin/python" .github/dev-life-preview.py --screenshots captures'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dev-life-browser
+          path: captures/*.png
+          retention-days: 7
