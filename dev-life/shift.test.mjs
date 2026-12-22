@@ -297,3 +297,43 @@ test('A side gig can run out the clock. Losing spends time but gives no reward',
   assert.deepEqual([s.score,s.elapsed,s.energy],[0,540,55])
   assert.throws(()=>takeGig({...s,gig:null},'build',3))
 })
+
+test('Reloading a completed or missed gig preserves its cost and blocks a second reward',()=>{
+  for(const id of Object.keys(gigs))for(const rating of [0,1,2,3]){
+    const s=shift(7)
+    settle(s,'scope',3)
+    decide(s,0)
+    const before=structuredClone(s)
+    const result=takeGig(s,id,rating)
+    const saved=JSON.parse(JSON.stringify(s))
+    assert.equal(saved.elapsed,before.elapsed+10)
+    assert.equal(saved.streak,before.streak)
+    assert.deepEqual(saved.done,before.done)
+    assert.deepEqual(saved.gig,{id,rating})
+    assert.equal(saved.score,before.score+(rating?gigs[id].xp:0))
+    assert.equal(saved.debt-before.debt,result.debt)
+    assert.equal(saved.energy-before.energy,result.energy)
+    for(const other of Object.keys(gigs))assert.throws(()=>takeGig(saved,other,3))
+    assert.deepEqual(saved,s)
+  }
+})
+
+test('Side gigs respect full energy and zero debt, and never displace the final rollout',()=>{
+  for(const id of ['memory','traffic']){
+    const s=shift(12)
+    const reward=takeGig(s,id,3)
+    assert.equal(reward.energy,0)
+    assert.equal(reward.debt,0)
+    assert.equal(s.score,gigs[id].xp)
+    assert.equal(s.energy,100)
+    assert.equal(s.debt,0)
+  }
+  const s=beforeRelease()
+  decide(s,0)
+  takeGig(s,'build',1)
+  assert.equal(count(s),5)
+  assert.ok(ready(s,'deploy'))
+  settle(s,'deploy',3)
+  assert.ok(shipped(s))
+  assert.equal(s.log.reduce((total,entry)=>total+entry.minutes,0),s.elapsed)
+})

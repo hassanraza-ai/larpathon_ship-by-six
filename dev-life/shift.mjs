@@ -1,11 +1,11 @@
 // A shift is measured in work minutes. Reading, thinking, and pausing are free.
 export const tasks = [
-  ['focus', 'Ping Storm', 'Catch urgent messages. Let the noise pass.', 'Protect your focus by batching the chatter.'],
+  ['focus', 'Ping Storm', 'Catch Sky Courier launch blockers. Let the noise pass.', 'Protect your focus by batching the chatter.'],
   ['scope', 'Scope Creep', 'Fit the essentials into your calendar. Cut what won’t fit.', 'Reserve the essentials before taking on extras.'],
   ['merge', 'Merge Panic', 'Four agents, four files. Keep their edits from colliding.', 'Give each agent a separate file to own.'],
   ['review', 'Trust Issues', 'Your AI says it works. Find the test that proves it wrong.', 'Try an edge case before trusting a confident answer.'],
-  ['debug', 'Bug Hunt', 'A change broke the app. Track down the first bad commit.', 'Test halfway between a good and a bad build.'],
-  ['deploy', 'Friday Deploy', 'Ship to every region. Roll back when errors spike.', 'Roll out in stages to limit the cost of a bad release.']
+  ['debug', 'Bug Hunt', 'Sky Courier broke. Track down the first bad commit.', 'Test halfway between a good and a bad build.'],
+  ['deploy', 'Friday Deploy', 'Launch Sky Courier in all three regions. Roll back spikes.', 'Roll out in stages to limit the cost of a bad release.']
 ].map(([id,name,hook,lesson],index)=>({id,name,hook,lesson,index}))
 export const catalog = [...tasks,
   {id:'tabs',index:0,name:'Tab Overload',hook:'Remember your working tabs. Close the distractions.',lesson:'Save your context before switching tasks.'},

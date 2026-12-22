@@ -96,6 +96,8 @@ function show(name,body,center=false){
 function close(){
   view=''
   modal.close()
+  // Returning from the pause button should hand Space back to the playfield.
+  if(session)focusField()
   setMode(session?((practice||gig||selected)==='deploy'?'boss':'play'):'desk')
 }
 function advance(){
@@ -118,9 +120,11 @@ function sideJobs(){
   show('gigs',heading('Optional · one per day','Side gigs')+
     (spent?'<p>'+gigs[spent.id].text+' · '+(spent.rating?'Cleared':'Missed')+'. Your next gig unlocks tomorrow.</p>':
     '<p>Earn one star to collect the reward. Even a miss costs 10 minutes and uses today’s gig. Your six missions stay the same.</p>'+
+    (s.elapsed+10>=deadline?'<strong class="last-call">Taking a gig now will miss the launch deadline.</strong>':'')+
     '<div class="gig-list">'+Object.entries(gigs).map(([id,job])=>{
       const task=catalog.find(t=>t.id===id)
-      return act('gig-'+id,'<b>'+icon(id)+job.text+'</b><span>'+task.hook+'</span><span>'+rates(job)+'</span>','choice')
+      const cap=id==='traffic'&&!s.debt?'No debt to clear':id==='memory'&&s.energy===100?'Energy full':''
+      return act('gig-'+id,'<b>'+icon(id)+job.text+'</b><span>'+task.hook+'</span><span>'+rates(job)+(cap?'<span>'+cap+'</span>':'')+'</span>','choice')
     }).join('')+'</div>')+
     '<div class="actions">'+act('close','Back to desk','secondary')+act('arcade','Free practice','secondary')+'</div>')
 }
@@ -140,9 +144,9 @@ function pause(){
   show('pause',heading('Day '+pad(s.day)+' · '+time(s.elapsed),session?'Paused':'Game menu')+
     toggle('sound','Sound',muted?'Off':'On')+toggle('music','Music',music?(muted?'Muted':'On'):'Off')+
     toggle('pace','Pace'+(session?' · next mission':''),relaxed?'Relaxed':'Standard')+
-    '<small>Relaxed adds time to fast missions and hints to Bug Hunt. Your day saves after each mission or decision.</small>'+
+    '<small>Relaxed adds time to fast missions and hints to Bug Hunt. Your day saves after each mission, gig or decision.</small>'+
     '<div class="actions">'+act('close',icon('play')+' Resume')+act('help','How to play','secondary')+'</div>'+
-    '<div class="actions">'+(session?act('exit','Leave mission','secondary'):act('reset','Restart day','secondary'))+'</div>')
+    '<div class="actions">'+(session?act('exit',gig?'Leave gig · no cost':playtest?(ended(s)?'Back to report':'Back to desk'):practice?'Back to Arcade':'Leave mission','secondary'):act('reset','Restart day','secondary'))+'</div>')
 }
 function help(){
   const returnTo=view==='pause'?'menu':'board'
@@ -160,6 +164,9 @@ function arcade(){
     act('level','Difficulty <b>'+['Rookie','Pro','Expert'][arcadeLevel-1]+' '+icon('arrow')+'</b>','toggle')+
     '<div class="arcade-list">'+catalog.map(t=>act('practice-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+stars(records[t.id+arcadeLevel]||0),'mission')).join('')+'</div>')
 }
+function focusField(){
+  arena.querySelector('.sky-field,.br-stage')?.focus({preventScroll:true})
+}
 function play(id=selected){
   if(session||(!practice&&!gig&&!ready(s,id)))return
   const task=catalog.find(t=>t.id===id),controller=new AbortController()
@@ -172,7 +179,7 @@ function play(id=selected){
   game.hidden=false
   game.scrollTop=0
   $('#bar').innerHTML=icon(id)+'<h2>'+task.name+'</h2>'+(gig?'<span class="label">Gig · 10 min</span>':practice?'<span class="label">'+(playtest?'Free flight':'Arcade')+'</span>':cost(id))+square('menu','close','Pause or leave mission')
-  const challengeSeed=practice?seed():(s.seed+current().index*982451653+s.log.length*65537)>>>0
+  const challengeSeed=practice?seed():(s.seed+(task.index??catalog.indexOf(task))*982451653+s.log.length*65537)>>>0
   games[id]({root:arena,level:practice?arcadeLevel:Math.min(3,s.day),seed:challengeSeed,signal:controller.signal,sound,relaxed,
     paused:()=>modal.open||document.hidden||controller.signal.aborted,
     finish({stars:rating,summary}){
@@ -210,6 +217,7 @@ function play(id=selected){
         '<div class="actions">'+(!rating&&!ended(s)?act('retry','Retry')+act('next','Back to desk','secondary'):act('next',ended(s)?'View report':'Continue '+icon('arrow')))+'</div>',true)
     }
   })
+  focusField()
 }
 function stop(){
   session?.abort()
@@ -229,7 +237,7 @@ function dilemma(coach=false){
     '<p>'+e.story+'</p>'+e.options.map((o,i)=>act('decide-'+i,'<b>'+o.text+'</b><span>'+rates(o)+'</span>'+
      (coach?'<strong>'+(i===pick?'Byte’s pick · ':'')+analysis[i].chance+'% on time · Median '+time(analysis[i].eta)+'</strong>':''),'choice')).join('')+
     '<small>Each debt adds 20 min at deploy. Starting a mission below 20 energy adds 20 min.</small>'+
-    (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks and the default order. Ties favor higher on-time XP.</small>':
+    (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks or gigs and the default order. Ties favor higher on-time XP.</small>':
     '<div class="actions">'+act('coach',icon('review')+' Ask Byte to forecast','secondary')+'</div>'))
 }
 function celebrate(){
@@ -244,7 +252,7 @@ function celebrate(){
     const drift=160*(Math.random()-.5)
     bit.animate([{transform:'translate(0,0)'},{transform:'translate('+drift+'px,105vh) rotate(640deg)',opacity:0.5}],{
       duration:1150+Math.random()*1300,delay:Math.random()*360
-    }).finished.then(()=>bit.remove())
+    }).finished.then(()=>bit.remove(),()=>bit.remove())
   }
 }
 function timeline(){

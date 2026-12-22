@@ -1,3 +1,4 @@
+import {deadline} from './shift.mjs'
 import {rect,drone,star,cloud,glow,sprite,city} from './skyline.mjs'
 // Keep hotspots registered to a 2:1 scene at every size, including portrait.
 const desk=document.querySelector('#desk'), art=document.querySelector('#art')
@@ -50,6 +51,9 @@ function mask(){
   for(const [x,y] of [[777,22],[777,239],[731,239],[724,204],[690,204],[686,239],[629,239],[624,220],[543,220],[538,201],[380,201],[365,175],[344,163],[308,167],[296,178],[282,200],[240,200]])ctx.lineTo(x,y)
   ctx.closePath()
   ctx.clip()
+}
+function released(){
+  return scene.progress===6&&scene.time<=deadline
 }
 function sky(){
   ctx.save()
@@ -108,10 +112,10 @@ function sky(){
     }
   }
   // A little courier carrying the package being built at the desk.
-  const hovering=document.querySelector('#post')?.matches(':hover,:focus-visible')
-  const x=541+45*Math.sin(t*.57)+22*Math.sin(t*.31)
-  const y=82+9*Math.cos(t*1.7)+5*Math.sin(t*.42)
   const post=document.querySelector('#post')
+  const hovering=post?.style.left&&post.matches(':hover,:focus-visible')
+  const x=541+45*Math.sin(t*.57)+22*Math.sin(t*.31)
+  const y=(desk.clientWidth<=540?128:82)+9*Math.cos(t*1.7)+5*Math.sin(t*.42)
   // Keep the clickable region fixed during pointer interaction.
   if(post&&!hovering){
     post.style.left=(x/8.88)+'%'
@@ -124,7 +128,7 @@ function sky(){
     drone(ctx,ax,ay,t,1.55,true,scene.skin,Math.cos(t*.57)*.05)
     if(hovering)star(ctx,ax+28,ay-9,3,'#fffcc3')
   }
-  if(dusk>.5&&scene.progress>=5){
+  if(released()&&!reduce.matches){
     for(let k=0;k<3;k++){
       const phase=(t*.6+k/3)%1
       const x=[338,623,720][k],y=[84,71,94][k]
@@ -151,7 +155,7 @@ function editor(){
   ctx.moveTo(385,208);ctx.lineTo(534,208);ctx.lineTo(534,273);ctx.lineTo(397,273);ctx.lineTo(385,255);ctx.closePath();ctx.clip()
   R(385,208,150,67,'#201836')
   // Watch code compile into the playable courier scene.
-  if(phase>=10&&phase<15 || t-arrived<2.6){
+  if(released() || phase>=10&&phase<15 || t-arrived<2.6){
     ctx.translate(385,208)
     ctx.scale(.36,.35)
     city(ctx,420,192,t,sun>.65,reduce.matches)
@@ -302,7 +306,7 @@ function draw(){
 }
 function ambient(now){
   requestAnimationFrame(ambient)
-  if(document.hidden||reduce.matches||!game.hidden||modal.open){stamp=now;return}
+  if(document.hidden||reduce.matches||!game.hidden||(modal.open&&!released())){stamp=now;return}
   if(now-stamp<1000/30)return
   if(stamp)t+=Math.min(.1,(now-stamp)/1000)
   stamp=now
