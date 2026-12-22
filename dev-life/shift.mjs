@@ -7,6 +7,15 @@ export const tasks = [
   ['debug', 'Bug Hunt', 'A change broke the app. Track down the first bad commit.', 'Test halfway between a good and a bad build.'],
   ['deploy', 'Friday Deploy', 'Ship to every region. Roll back when errors spike.', 'Roll out in stages to limit the cost of a bad release.']
 ].map(([id,name,hook,lesson],index)=>({id,name,hook,lesson,index}))
+export const catalog = [...tasks,
+  {id:'tabs',index:0,name:'Tab Overload',hook:'Remember your working tabs. Close the distractions.',lesson:'Save your context before switching tasks.'},
+  {id:'deps',index:1,name:'Dependency Hell',hook:'Turn the wires to power every package.',lesson:'Trace each dependency back to the source.'}
+]
+// Two rotating slots change the shift without changing the six-mission budget.
+export function roster(s) {
+  const pattern=s.rotation??0
+  return [pattern===1||pattern===2?catalog[6]:tasks[0],pattern===1||pattern===3?catalog[7]:tasks[1],...tasks.slice(2)]
+}
 export const deadline = 540
 export const pad = n => String(n).padStart(2,'0')
 export function time(mins) {
@@ -14,12 +23,12 @@ export function time(mins) {
   return (h % 12 || 12) + ':' + pad(mins % 60) + (h < 12 ? ' AM' : ' PM')
 }
 export function shift(seed,day=1) {
-  return {day,seed:seed>>>0,elapsed:0,energy:100,debt:0,streak:0,score:0,log:[],done:{},used:[],pending:null}
+  return {day,rotation:(day-1)%4,seed:seed>>>0,elapsed:0,energy:100,debt:0,streak:0,score:0,log:[],done:{},used:[],pending:null}
 }
 export const count = s => Object.keys(s.done).length
 export const ended = s => count(s)===6 || s.elapsed >= deadline
 export const shipped = s => count(s)===6 && s.elapsed<=deadline
-export const ready = (s,id) => tasks.some(t=>t.id===id) && !ended(s) && !s.pending && !s.done[id] && (id!=='deploy' || count(s)===5)
+export const ready = (s,id) => roster(s).some(t=>t.id===id) && !ended(s) && !s.pending && !s.done[id] && (id!=='deploy' || count(s)===5)
 export const extra = (s,id) => (s.energy < 20 ? 20 : 0) + (id==='deploy' ? s.debt*20 : 0)
 export const energyCost = id => id==='deploy'?20:16
 export const bonus = s => shipped(s) ? (deadline-s.elapsed)*2 + s.energy : 0
@@ -81,7 +90,7 @@ function apply(s,c) {
   s.score+=c.xp
 }
 export function settle(s,id,stars) {
-  if(!ready(s,id)||!Number.isInteger(stars)||stars<0||stars>3||!tasks.some(t=>t.id===id)) throw Error('Invalid mission result')
+  if(!ready(s,id)||!Number.isInteger(stars)||stars<0||stars>3) throw Error('Invalid mission result')
   const cost=audit(s,id,stars)
   apply(s,cost)
   s.log.push({id,stars,...cost})
@@ -112,7 +121,7 @@ export function rest(s,key) {
 export function forecast(state,history,n=384) {
   let seed=(state.seed+state.elapsed)>>>0
   const draw=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
-  const remaining=tasks.filter(t=>!state.done[t.id])
+  const remaining=roster(state).filter(t=>!state.done[t.id])
   const results=[0,1].map(()=>({wins:0,value:0,arrival:[]}))
   function sample(id) {
     const weights=[1,2,4,3].map((w,i)=>w+(history[id]?.[i]||0))
@@ -133,7 +142,7 @@ export function forecast(state,history,n=384) {
           if(stars){won=true;break}
         }
         if(!won){s.elapsed=Math.max(s.elapsed,deadline+1);break}
-        if(++done===3||done===5) apply(s,{...{energy:0,debt:0,xp:0},minutes:20})
+        if(++done===3||done===5) apply(s,{energy:0,debt:0,xp:0,minutes:20})
       }
       out.arrival.push(s.elapsed)
       if(s.elapsed<=deadline){out.wins++;out.value+=s.score+s.energy+(deadline-s.elapsed)*2}

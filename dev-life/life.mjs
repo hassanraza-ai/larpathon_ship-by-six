@@ -1,12 +1,15 @@
 import {icon} from './icons.mjs'
 import {layout,light,pet} from './room.mjs'
 import {sound,setMode,setMusic,setSound} from './audio.mjs'
-import {tasks,deadline,pad,time,shift,count,ended,shipped,ready,extra,energyCost,bonus,score,rests,settle,decide,rest,forecast} from './shift.mjs'
+import {roster,catalog,deadline,pad,time,shift,count,ended,shipped,ready,extra,energyCost,bonus,score,rests,settle,decide,rest,forecast} from './shift.mjs'
 import {focus,scope} from './focus.mjs'
 import {merge,deploy} from './merge.mjs'
 import {review,debug} from './review.mjs'
 
-const games={focus,scope,merge,review,debug,deploy}
+import {tabs} from './tabs.mjs'
+import {deps} from './deps.mjs'
+
+const games={focus,scope,merge,review,debug,deploy,tabs,deps}
 const $=q=>document.querySelector(q)
 const modal=$('#modal'),arena=$('#arena'),game=$('#game')
 const key='dev-life-save-v1'
@@ -14,9 +17,12 @@ const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
 let {state:s=shift(seed()),history={},muted=false,music=true,relaxed=false,best=0,selected='focus'}=saved
-let session=null, view='', toastTimer
+let session=null, view='', toastTimer, practice=null, arcadeLevel=1
+let records=saved.records||{}
+let tasks=roster(s)
+if(!tasks.some(t=>t.id===selected))selected=tasks[0].id
 function save(){
-  try{localStorage.setItem(key,JSON.stringify({state:s,history,muted,music,relaxed,best,selected}))}catch{}
+  try{localStorage.setItem(key,JSON.stringify({state:s,records,history,muted,music,relaxed,best,selected}))}catch{}
 }
 const current=()=>tasks.find(t=>t.id===selected)
 const act=(id,text,style='primary',attr='')=>'<button class="'+style+'" data-do="'+id+'" '+attr+'>'+text+'</button>'
@@ -31,7 +37,7 @@ function rates(c,already=false){
 }
 function cost(id){
   const plus=extra(s,id)
-  return '<div class="cost">'+icon('clock')+(60+plus)+'–'+(80+plus)+'m '+icon('bolt')+'−'+energyCost(id)+'</div>'
+  return '<div class="cost" title="In-game minutes and energy">'+icon('clock')+(60+plus)+'–'+(80+plus)+'m '+icon('bolt')+'−'+energyCost(id)+'</div>'
 }
 function notify(text){
   $('#toast').textContent=text
@@ -68,17 +74,19 @@ function render(){
   save()
 }
 function show(name,body,center=false){
+  const focus=name===view?document.activeElement?.dataset.do:null
   view=name
   modal.classList.toggle('center',center)
   modal.innerHTML=body
   if(!modal.open)modal.showModal()
+  if(focus)modal.querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})
   modal.scrollTop=0
   if(name==='pause')setMode('pause')
 }
 function close(){
   view=''
   modal.close()
-  setMode(session?(selected==='deploy'?'boss':'play'):'desk')
+  setMode(session?((practice||selected)==='deploy'?'boss':'play'):'desk')
 }
 function advance(){
   close()
@@ -93,7 +101,7 @@ function board(){
     tasks.map(t=>act('choose-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+
       (s.done[t.id]?stars(s.done[t.id]):ready(s,t.id)?icon('arrow'):icon('lock')),
       'mission',(ready(s,t.id)?'':'disabled ')+(selected===t.id?'aria-current="true"':''))).join('')+
-    '<div class="actions">'+act('break','Take a break','secondary')+act('help','How to play','secondary')+'</div>')
+    '<div class="actions">'+act('break','Breaks','secondary')+act('arcade','Arcade','secondary')+act('help','Help','secondary')+'</div>')
 }
 function breaks(first){
   const order=['coffee','cat','refactor']
@@ -119,29 +127,44 @@ function help(){
   const returnTo=view==='pause'?'menu':'board'
   show('help',heading('Field guide','Ship by 6 PM',returnTo)+
    '<p>It’s release day. Clear six mini-games before the clock hits 6 PM. Click the mission counter to pick your order. Only actions spend work time.</p>'+
-   '<small><b>Play.</b> Follow each game’s prompts. Your first, second and third stars save time. A three-star clear takes 60 minutes, two takes 70, one takes 80. No stars costs 20 minutes and you retry.</small>'+
+   '<small><b>Play.</b> Follow each game’s prompts. Only the in-game clock advances. A three-star clear takes 60 minutes, two takes 70, one takes 80. No stars costs 20 minutes and you retry.</small>'+
    '<small><b>Pace yourself.</b> Click your energy bar, coffee or cat for a break. Starting below 20 energy costs 20 minutes. Each one-star clear before deployment leaves one debt, adding 20 minutes to the release.</small>'+
    '<small><b>Score.</b> Each star adds 100 XP. Chain perfect missions for up to 100 extra per clear. On-time releases add twice the minutes left plus remaining energy.</small>'+
    '<small><b>Controls.</b> Enter starts a mission from your desk. P or Esc pauses. M toggles sound. You can play everything with a mouse or touch.</small>'+
    '<div class="actions">'+act(returnTo,'Got it')+'</div>')
 }
-function play(){
-  if(session||!ready(s,selected))return
-  const id=selected,controller=new AbortController()
+function arcade(){
+  show('arcade',heading('Free play · no shift cost','Arcade')+
+    '<p>Practice any game. Your best stars are saved separately for each difficulty.</p>'+
+    act('level','Difficulty <b>'+['Rookie','Pro','Expert'][arcadeLevel-1]+' '+icon('arrow')+'</b>','toggle')+
+    '<div class="arcade-list">'+catalog.map(t=>act('practice-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+stars(records[t.id+arcadeLevel]||0),'mission')).join('')+'</div>')
+}
+function play(id=selected){
+  if(session||(!practice&&!ready(s,id)))return
+  const task=catalog.find(t=>t.id===id),controller=new AbortController()
   session=controller
   setMode(id==='deploy'?'boss':'play')
   $('#toast').textContent=''
   $('#desk').inert=true
   $('#energy').disabled=true
+  $('#arcade').disabled=true
   game.hidden=false
   game.scrollTop=0
-  $('#bar').innerHTML=icon(id)+'<h2>'+current().name+'</h2>'+cost(id)+square('menu','close','Pause or leave mission')
-  const challengeSeed=(s.seed+current().index*982451653+s.log.length*65537)>>>0
-  games[id]({root:arena,level:Math.min(3,s.day),seed:challengeSeed,signal:controller.signal,sound,relaxed,
+  $('#bar').innerHTML=icon(id)+'<h2>'+task.name+'</h2>'+(practice?'<span class="label">Arcade</span>':cost(id))+square('menu','close','Pause or leave mission')
+  const challengeSeed=practice?seed():(s.seed+current().index*982451653+s.log.length*65537)>>>0
+  games[id]({root:arena,level:practice?arcadeLevel:Math.min(3,s.day),seed:challengeSeed,signal:controller.signal,sound,relaxed,
     paused:()=>modal.open||document.hidden||controller.signal.aborted,
     finish({stars:rating,summary}){
       if(session!==controller)return
       stop()
+      if(practice){
+        records[id+arcadeLevel]=Math.max(rating,records[id+arcadeLevel]||0)
+        save()
+        sound(rating?'win':'bad')
+        return show('practiceResult','<div class="label">Arcade · '+task.name+'</div>'+stars(rating)+
+          '<h2 id="heading">'+['Try again','Cleared','Nice work!','Perfect!'][rating]+'</h2><p>'+summary+'</p>'+
+          '<div class="actions">'+act('replay','Play again')+act('arcade','Arcade','secondary')+act('next','Desk','secondary')+'</div>',true)
+      }
       const before=s.energy
       const change=settle(s,id,rating)
       const record=history[id]??=[0,0,0,0]
@@ -149,7 +172,7 @@ function play(){
       sound(rating?'win':'bad')
       render()
       show('result','<div class="label">'+tasks.find(t=>t.id===id).name+'</div>'+stars(rating)+
-        '<h2 id="heading">'+['Try again','Mission cleared','Nice work!','Perfect!'][rating]+'</h2>'+
+        '<h2 id="heading">'+(!rating&&ended(s)?'Time’s up':['Try again','Mission cleared','Nice work!','Perfect!'][rating])+'</h2>'+
         '<p>'+summary+'</p><div class="rates">'+rates({...change,energy:s.energy-before},true)+'</div>'+
         (change.debt?'<small>One star left technical debt. Allow 20 more minutes for release or pay it down at your desk.</small>':'')+
         (rating?'':'<small>'+tasks.find(t=>t.id===id).lesson+'</small>')+
@@ -164,6 +187,7 @@ function stop(){
   game.hidden=true
   $('#desk').inert=false
   $('#energy').disabled=false
+  $('#arcade').disabled=false
   setMode('desk')
 }
 function dilemma(coach=false){
@@ -177,6 +201,29 @@ function dilemma(coach=false){
     (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks and the default order. Ties favor higher on-time XP.</small>':
     '<div class="actions">'+act('coach',icon('review')+' Ask Byte to forecast','secondary')+'</div>'))
 }
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  for(let i=0;i<65;i++){
+    const bit=document.createElement('i')
+    bit.className='fetti'
+    bit.style.background=['#68ffcb','#ffa3c2','#ffcd49','#b5aaff','#91eaf9'][i%5]
+    bit.style.left=(Math.random()*100)+'vw'
+    bit.style.top='-20px'
+    modal.append(bit)
+    const drift=160*(Math.random()-.5)
+    bit.animate([{transform:'translate(0,0)'},{transform:'translate('+drift+'px,105vh) rotate(640deg)',opacity:0.5}],{
+      duration:1150+Math.random()*1300,delay:Math.random()*360
+    }).finished.then(()=>bit.remove())
+  }
+}
+function timeline(){
+  let minutes=0
+  return '<details><summary>Where did the day go?</summary>'+s.log.map(entry=>{
+    minutes+=entry.minutes
+    const action=entry.id?tasks.find(t=>t.id===entry.id).name+(entry.stars?'':' · retry'):entry.text
+    return '<div class="book"><span>'+time(minutes)+' · '+action+'</span><b>'+entry.minutes+' min</b></div>'
+  }).join('')+'</details>'
+}
 function report(){
   const win=shipped(s)
   if(win)best=Math.max(best,score(s))
@@ -188,14 +235,16 @@ function report(){
   show('report','<div class="badge">'+icon(win?'deploy':'clock')+'</div><div class="label">Day '+pad(s.day)+' · '+time(s.elapsed)+'</div>'+
     '<h2 id="heading">'+(win?'Release shipped!':'Deadline missed')+'</h2><p>'+detail+'</p>'+
     '<div class="stats"><span><b>'+count(s)+'/6</b>MISSIONS</span><span><b>'+Object.values(s.done).reduce((a,b)=>a+b,0)+'/18</b>STARS</span><span><b>'+score(s)+'</b>XP</span></div>'+
-    '<p>Best release · '+best+' XP</p>'+
+    '<p>Best release · '+best+' XP</p>'+timeline()+
     (win?'<small>'+(s.day<3?'Next release day brings harder puzzles and faster alerts.':'Keep playing new shifts at maximum difficulty.')+'</small>':'')+
     '<div class="actions">'+(win?act('new','Next day '+icon('arrow')):'')+act('again','Replay day',win?'secondary':'primary')+'</div>'+
     (win?'':'<div class="actions">'+act('pace','Pace · '+(relaxed?'Relaxed':'Standard'),'secondary')+'</div>'),true)
+  if(win)celebrate()
 }
 function begin(day,freshSeed){
   s=shift(freshSeed,day)
-  selected='focus'
+  tasks=roster(s)
+  selected=tasks[0].id
   advance()
 }
 function action(id){
@@ -208,6 +257,11 @@ function action(id){
     return
   }
   sound(id==='play'?'open':'tap')
+  if(id.startsWith('practice-')){
+    practice=id.slice(9)
+    close()
+    return play(practice)
+  }
   if(id.startsWith('choose-')){
     selected=id.slice(7)
     return advance()
@@ -231,13 +285,16 @@ function action(id){
     case 'help':return help()
     case 'board':return board()
     case 'play':return play()
+    case 'arcade':practice=null;return arcade()
+    case 'level':arcadeLevel=arcadeLevel%3+1;return arcade()
+    case 'replay':close();return play(practice)
     case 'coffee':case 'cat':case 'break':return breaks(id)
     case 'coach':return dilemma(true)
     case 'retry':close();return play()
-    case 'next':return advance()
+    case 'next':practice=null;return advance()
     case 'pace':relaxed=!relaxed;save();return view==='report'?report():pause()
     case 'music':music=!music;audio();save();return pause()
-    case 'exit':stop();return advance()
+    case 'exit':stop();if(practice){practice=null;close();return arcade()}return advance()
     case 'new':return begin(s.day+1,seed())
     case 'again':return begin(s.day,s.seed)
     case 'reset':return show('reset',heading('Day '+pad(s.day),'Restart this day?','menu')+
@@ -250,9 +307,10 @@ document.addEventListener('click',e=>{
 })
 function escape(){
   if(!view)return pause()
-  if(['pause','board','break'].includes(view))return close()
+  if(['pause','board','break','arcade'].includes(view))return close()
   if(view==='reset')return pause()
   if(view==='help')return action(modal.querySelector('.square').dataset.do)
+  if(view==='practiceResult'){practice=null;return arcade()}
   if(view==='result')return advance()
 }
 modal.addEventListener('cancel',e=>e.preventDefault())

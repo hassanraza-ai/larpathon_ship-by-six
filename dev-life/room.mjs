@@ -7,10 +7,14 @@ export function layout(){
   const card=document.querySelector('#quest')
   const open=card.offsetTop
   // Place the desk just above the mission card. On phones, crop the side walls.
-  const height=Math.min(Math.max(w/2,open/.74),Math.max(w/2,w*1.29))
+  const compact=w<=(h-55)*.72 && w<=540
+  desk.classList.toggle('portrait',compact)
+  const height=compact? Math.min(w*.92,open-72) : Math.min(Math.max(w/2,open/.74),Math.max(w/2,w*1.04))
+  const shortcut=document.querySelector('#shortcuts')
+  shortcut.style.top=Math.min(open-60,(height+open-50)/2)+'px'
   const width=height*2
-  const left=Math.max(w-width,Math.min(0,w*.5-width*(w/height<1.3?.575:.5)))
-  const top=Math.min(0,Math.max(open-height,open-height*.74))
+  const left=Math.max(w-width,Math.min(0,w*.5-width*(w/height<1.3?.578:.5)))
+  const top=compact?0:Math.min(0,Math.max(h-height, open-height*.74))
   Object.assign(art.style,{width:width+'px',height:height+'px',left:left+'px',top:top+'px'})
 }
 new ResizeObserver(layout).observe(desk)

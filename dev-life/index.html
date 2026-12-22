@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="dev.css">
 <link rel="stylesheet" href="focus.css">
 <link rel="stylesheet" href="merge.css">
+<link rel="stylesheet" href="deps.css">
+<link rel="stylesheet" href="tabs.css">
 <link rel="stylesheet" href="review.css">
 </head>
 <body>
@@ -24,6 +26,7 @@
     <div class="reading"><i data-icon="star"></i><span id="score">0 XP</span></div>
   </div>
   <nav>
+    <button class="square" data-do="arcade" id="arcade" aria-label="Free play arcade" title="Free play arcade"><i data-icon="pad"></i></button>
     <button class="square" data-do="sound" id="sound" aria-label="Mute sound" title="Toggle sound (M)"><i data-icon="sound"></i></button>
     <button class="square" data-do="menu" aria-label="Pause and settings" title="Pause (P)"><i data-icon="pause"></i></button>
   </nav>
@@ -41,6 +44,11 @@
     <span id="progress"></span>
   </button>
   <button class="debt" data-do="break" id="debt" hidden></button>
+  <div id="shortcuts">
+    <button class="secondary" data-do="board"><i data-icon="list"></i>Missions</button>
+    <button class="secondary" data-do="break"><i data-icon="coffee"></i>Breaks</button>
+    <button class="secondary" data-do="arcade"><i data-icon="pad"></i>Arcade</button>
+  </div>
   <section class="quest frame" id="quest" aria-label="Selected mission"></section>
 </main>
 <div id="game" hidden>

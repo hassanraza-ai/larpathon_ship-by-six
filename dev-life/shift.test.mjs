@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  shift, time, tasks, count, ready, ended, shipped, bonus, score,
+  roster, shift, time, tasks, count, ready, ended, shipped, bonus, score,
   audit, settle, incident, decide, rest, forecast
 } from './shift.mjs'
 
@@ -23,7 +23,7 @@ test('The workday starts at 9, crosses noon, and ends at 6 PM', () => {
   assert.equal(s.seed, 4294967295)
   assert.equal(s.day, 2)
   assert.deepEqual(tasks.map(t=>t.id), ids)
-  assert.deepEqual(ids.filter(id=>ready(s,id)),ids.slice(0,5))
+  assert.deepEqual(roster(s).filter(t=>ready(s,t.id)).map(t=>t.id),['tabs','deps','merge','review','debug'])
   assert.equal(incident(s),null)
   assert.equal(score(s),0)
   assert.equal(ended(s),false)
@@ -84,7 +84,7 @@ test('All 12 incidents trigger at the right milestones and all 24 choices honor 
   const titles = new Set()
   for (let day=1; day<=4; day++) {
     const s = shift(0,day)
-    for (const id of ['debug','merge','focus','review','scope','deploy']) {
+    for (const id of ['debug','merge',roster(s)[0].id,'review',roster(s)[1].id,'deploy']) {
       assert.ok(ready(s,id))
       settle(s,id,3)
       const n = count(s)
@@ -241,4 +241,30 @@ test('Early forecasts reserve two future decisions and include fatigue and relea
   assert.equal(notes.eta,360+25+2*20+20)
   assert.equal(shortcut.eta,360+5+2*20+20)
   assert.equal(notes.points-shortcut.points,40)
+})
+
+test('Every rotation unlocks exactly six missions with deploy last',()=>{
+  for(let day=1;day<=12;day++){
+    const s=shift(day*103,day)
+    const set=roster(s)
+    assert.equal(set.length,6)
+    assert.equal(new Set(set.map(t=>t.id)).size,6)
+    assert.equal(ready(s,'unknown'),false)
+    for(const t of set){
+      assert.equal(ready(s,'deploy'),t.id==='deploy')
+      assert.equal(ready(s,t.id),true)
+      settle(s,t.id,3)
+      if(s.pending)decide(s,0)
+    }
+    assert.ok(shipped(s))
+  }
+})
+
+test('An in-progress day from the original six-game version keeps its lineup',()=>{
+  const s=shift(3,2)
+  delete s.rotation
+  settle(s,'focus',3)
+  decide(s,0)
+  assert.deepEqual(roster(s).map(t=>t.id),ids)
+  assert.equal(ready(s,'tabs'),false)
 })
