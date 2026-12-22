@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big O Grand Prix</title>
+<style>
+@font-face{font-family:Race;src:url(bungee-latin-400-normal.woff2)}
+@font-face{font-family:M;src:url(../assets/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+@font-face{font-family:A;src:url(../assets/archivo-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+:root{--lime:#cdff4c;--panel:#23273b;--muted:#bfc6dc;--line:#42465a}
+body{margin:0;background:#101321;color:#fff;font:560 clamp(14px,1.2vw,19px)/1.4 A,sans-serif}
+main{max-width:1150px;width:94%;margin:auto;padding:2vh 0 3vh}
+h1,h2,p{margin:0}
+header,.bar,.info,footer,.head{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+header{padding:.3em 0 1.15em}
+h1{font:400 clamp(20px,3vw,46px)/1.05 Race;letter-spacing:-.03em;transform:skew(-9deg)}
+h1 span,#points,b{color:var(--lime)}
+button{font:800 1em A;color:white;background:var(--panel);border:2px solid var(--line);border-radius:11px;padding:.72em 1.1em;cursor:pointer;touch-action:manipulation;transition:.18s}
+button:disabled{cursor:default}
+button:enabled:hover{transform:translateY(-2px);border-color:#fff}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:active:enabled{transform:translateY(1px)}
+#points,.bar,small{font:800 .89em M;letter-spacing:.05em}
+#points{margin-left:auto;margin-right:1em}
+#mute,#help{border-radius:50%;width:38px;aspect-ratio:1;padding:0}
+.bar{border-radius:14px 14px 0 0;background:#292d41;color:var(--muted);padding:.78em 1.3em;text-transform:uppercase}
+#laps{display:flex;gap:5px}i{width:1.45em;height:.56em;transform:skew(-14deg);background:#50546c}
+#laps .active{background:white}.hit{background:var(--lime)}.miss{background:#ff806b}
+.track{position:relative;overflow:hidden;border-radius:0 0 14px 14px}
+canvas{width:100%;height:clamp(194px,33vh,350px);display:block;background:#33663d}
+#flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:400 clamp(30px,5vw,72px) Race;filter:drop-shadow(3px 5px 0 #000);color:var(--lime);transform:skew(-8deg);-webkit-text-stroke:2px #11111e;paint-order:stroke fill}
+.flash{animation:zoom .48s both}
+@keyframes zoom{0%{opacity:0;scale:1.7}30%,76%{opacity:1;scale:1}100%{opacity:0;scale:.95}}
+.info{margin:1.25em 0 .9em}
+h2{font:880 clamp(21px,2.25vw,34px)/1.12 A;letter-spacing:-.04em}
+p{color:var(--muted);margin-top:.3em}
+#math{font:700 .94em M;color:#e1e5fb;white-space:nowrap}
+#teams{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em}
+#teams button{text-align:left;padding:1em;overflow:hidden;position:relative;min-width:0}
+#teams button:before{content:'';position:absolute;left:0;inset-block:0;background:var(--car);width:5px}
+.head{color:var(--car);text-transform:uppercase;font:400 .87em Race}
+#teams strong{display:block;font:800 1.59em M;letter-spacing:-.065em;margin:.16em 0}
+#teams small{letter-spacing:0;color:var(--muted)}
+#teams .sel{border-color:var(--car);background:color-mix(in srgb,var(--car) 13%,#23273b)}
+#teams .fastest{border-color:var(--lime)}
+footer{margin:1.1em 0}
+#race,dialog button{background:var(--lime);color:#151a1f;text-transform:uppercase;font:400 1.06em Race;border-color:var(--lime);min-width:24%}
+#race:disabled{opacity:.55}
+#double[aria-pressed=true]{color:var(--lime);border-color:currentColor}
+#out{font-size:.97em;color:#eceeff;flex:1}
+[hidden]{display:none!important}
+dialog{width:min(435px,91vw);padding:26px;border:2px solid var(--line);color:white;background:var(--panel);border-radius:18px}
+dialog::backdrop{background:#040515cc;backdrop-filter:blur(4px)}
+dialog button{width:100%;margin-top:1em}dialog p{margin:.96em 0}
+@media(max-width:720px){
+main{padding:14px 0}header{gap:7px}#points{font-size:.77em;margin:0 0 0 auto}#mute,#help{width:30px}
+.bar{font-size:.75em;padding:.8em}#laps i{width:9px}
+.info{align-items:start;flex-direction:column;margin:1em 0}
+#teams{grid-template-columns:1fr;gap:.6em}#teams button{display:grid;grid-template-columns:24% 31% 45%;align-items:center;padding:.9em .82em .9em 1em}
+#teams .head{font-size:.73em}#teams .head span{display:none}#teams strong{font-size:1.18em}
+#teams small{font-size:.82em;text-align:right}
+footer{display:grid;grid-template-columns:1fr 1fr;margin:.8em 0}
+#out{grid-column:span 2}#race:only-child{grid-column:span 2}
+#double[hidden]+#race{grid-column:span 2}
+#double,#race{padding:.8em .45em;font-size:.91em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#scale{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;background:#222839;padding:.8em 1em;border-radius:10px;font:700 .86em M}
+#scale input{flex:1;accent-color:#cdff4c;min-width:96px}
+#scale b{min-width:80px}
+</style></head>
+<body><main>
+<header><h1>Big O <span>Grand Prix</span></h1><div id="points"></div><button id="mute" aria-label="Sound">♫</button><button id="help" aria-label="How to play">?</button></header>
+<div class="bar"><span id="heat"></span><div id="laps"></div></div>
+<div class="track"><canvas aria-label="Three algorithm racing cars on a track"></canvas><div id="flash"></div></div>
+<div class="info"><div><h2 id="ask"></h2><p id="explain"></p></div><div id="math"></div></div>
+<div id="teams"></div>
+<label id="scale" hidden>Replay at <b id="newN"></b><input type="range" min="1" max="14" step="1" aria-label="Change input size"><span id="fast"></span></label>
+<footer><div id="out" role="status"></div><button id="double" aria-pressed="false">2× turbo · 2 left</button><button id="race" disabled>Race →</button></footer>
+</main>
+<dialog><h2 id="heading">Rules of the road</h2><div id="description"></div><button id="dismiss">Back to track</button></dialog>
+<script type="module" src="race.mjs"></script></body></html>
