@@ -1,0 +1,233 @@
+.fc-game {
+  --fc-edge:#6b60a0;
+  --fc-cut:var(--ink);
+  width:100%;
+  max-width:800px;
+  margin:auto;
+  color:var(--paper);
+  font:600 16px/1.2 var(--body);
+  container-type:inline-size;
+  text-align:center;
+}
+.fc-game,.fc-game * {box-sizing:border-box}
+.fc-game button {
+  appearance:none;
+  background:none;
+  color:inherit;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  font:inherit;
+  text-transform:none;
+  letter-spacing:normal;
+  margin:0;
+  padding:0;
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.fc-game button:focus-visible {outline:3px solid var(--paper);outline-offset:2px;z-index:2}
+.fc-game button:active:enabled {transform:translateY(2px)}
+.fc-ico {display:inline-block;width:1em;height:1em;flex:none;vertical-align:middle}
+.fc-how,.fc-how span,.fc-stats,.fc-hp,.fc-time,.fc-key,.fc-plan,.fc-plan span,.fc-caption,.fc-units,.fc-units b,.fc-actions,.fc-actions button,.fc-meet {display:flex;align-items:center}
+.fc-how {
+  justify-content:center;
+  gap:clamp(10px,5cqi,40px);
+  font:700 clamp(16px,4.85cqi,25px)/1.15 var(--pixel);
+}
+.fc-how span {gap:.3em;white-space:nowrap;color:var(--mint)}
+.fc-how span+span {color:var(--pink)}
+.fc-how .fc-ico {width:1.2em;height:1.2em}
+.fc-stats {
+  position:relative;
+  justify-content:space-between;
+  color:var(--paper);
+  padding:10px 5px;
+  font:750 clamp(14px,3.5cqi,18px)/1.2 var(--mono);
+}
+.fc-hp {color:var(--pink);gap:4px}
+.fc-hp i {display:flex;filter:drop-shadow(0 2px 0 #852a63)}
+.fc-hp .fc-lost {color:#61597d;filter:none}
+.fc-caught {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.fc-time {gap:7px;color:var(--gold)}
+.fc-field {
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  position:relative;
+  background:linear-gradient(#211b44,#42386e 56%,#ad587b 88%);
+  height:clamp(290px,45svh,362px);
+  border:3px solid #8973c4;
+  border-bottom-width:5px;
+  box-shadow:0 4px 0 #17122f,inset 0 4px #191536;
+}
+.fc-city {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.fc-game .fc-lane {position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.fc-lane+.fc-lane {border-left:2px dashed #d2b5ff44}
+.fc-game .fc-lane:active:enabled {transform:none;background:#f5ddff1a}
+.fc-track {display:block;flex:1;margin:7px 0 5px;position:relative;pointer-events:none}
+.fc-key {
+  margin:0;
+  height:48px;
+  background:#534588;
+  color:var(--paper);
+  font:700 24px var(--pixel);
+  justify-content:space-evenly;
+  box-shadow:inset 0 -6px #34295c,inset 0 4px #9583ce;
+  border:2px solid var(--ink);
+  border-top:3px solid var(--mint);
+  padding-bottom:3px;
+}
+.fc-key i {width:18%;height:3px;background:#9d85d8;box-shadow:0 4px #34295c}
+.fc-lane:active .fc-key {background:#8974c2;box-shadow:none}
+.fc-card:not([hidden]) {
+  position:absolute;
+  left:8%;
+  width:84%;
+  min-height:60px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  background:var(--mint);
+  color:var(--ink);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 -5px #31b48d,inset 0 4px #c4ffeb,0 4px 0 #14122d88,0 0 22px #66f3c23d;
+  font:700 clamp(15px,3.4cqi,23px)/1.1 var(--pixel);
+  padding:5px 0 7px;
+  border-radius:6px;
+}
+.fc-card.fc-urgent {--fc-cut:var(--mint)}
+.fc-card.fc-noise {
+  background:#512748;
+  --fc-cut:#512748;
+  color:#ff9eba;
+  border-color:var(--pink);
+  box-shadow:inset 0 -4px #401935,0 4px 0 #14122d88;
+}
+.fc-card .fc-ico {width:1.25em;height:1.25em}
+.fc-flash {
+  opacity:0;
+  position:absolute;
+  width:100%;
+  left:0;
+  text-shadow:0 3px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink);
+  font:700 clamp(16px,4.5cqi,26px)/1 var(--pixel)
+}
+.fc-spark {position:absolute;left:50%;top:50%;width:6px;height:6px;background:var(--gold)}
+.fc-spark:nth-child(3n) {background:var(--paper)}
+.fc-spark:nth-child(4n) {background:var(--mint)}
+.fc-tip {font:600 clamp(13px,3.6cqi,16px)/1.2 var(--body);color:var(--dim);margin-top:12px}
+@container (max-width:540px) {
+  .fc-card:not([hidden]) {flex-direction:column;left:4%;width:92%;gap:3px}
+  .fc-card .fc-ico {width:23px;height:23px}
+}
+@container (max-width:322px) {
+  .fc-how {font-size:14px;gap:8px}
+  .fc-card:not([hidden]) {font-size:14px}
+}
+/* Planner */
+.fc-scope {max-width:740px}
+.fc-plan,.fc-caption {justify-content:space-between}
+.fc-plan {font:700 clamp(19px,5cqi,26px)/1.15 var(--pixel);padding-bottom:10px}
+.fc-plan span {gap:7px}
+.fc-bonus,.fc-extra {color:var(--gold)}
+.fc-calendar {
+  display:grid;
+  grid-template-columns:1.2fr repeat(8,minmax(0,1fr));
+  gap:clamp(3px,.9cqi,6px);
+  padding:8px 8px 10px 3px;
+  background:#17142f;
+  border:2px solid #61538c;
+  border-radius:5px;
+  box-shadow:inset 0 3px #100e27;
+  grid-auto-rows:clamp(44px,9cqi,51px);
+}
+.fc-calendar strong {
+  font:700 clamp(13px,3.4cqi,18px) var(--pixel);
+  align-self:center;
+  color:var(--dim)
+}
+.fc-meet {justify-content:center;background:repeating-linear-gradient(-45deg,#533552 0 5px,#452a4b 5px 10px);color:#fda5bd}
+.fc-game .fc-space {background:#2d294f;color:#8277a6;border:2px dashed #483f71;font:700 22px var(--pixel)}
+.fc-game .fc-fits {background:#304756;color:var(--mint);border-color:#51a692}
+.fc-game .fc-fits:hover {background:#4b6478;border-color:var(--mint)}
+.fc-j0 {--fc-tone:var(--mint)}
+.fc-j1 {--fc-tone:#73dcff}
+.fc-j2 {--fc-tone:#b9adff}
+.fc-j3 {--fc-tone:#ffb076}
+.fc-j4 {--fc-tone:#ffa5c0}
+.fc-j5 {--fc-tone:var(--gold)}
+.fc-j6 {--fc-tone:#d8f694}
+.fc-game .fc-piece {
+  background:var(--fc-tone);
+  color:var(--ink);
+  font:700 clamp(13px,3.8cqi,19px)/1 var(--pixel);
+  box-shadow:inset 0 4px #ffffff66,inset 0 -4px #25194352;
+  border-radius:3px;
+}
+.fc-guide {padding:11px 0;font:600 clamp(13px,3.5cqi,16px)/1.2 var(--body);min-height:42px}
+.fc-caption {
+  margin-bottom:6px;
+  font:700 clamp(18px,4.5cqi,22px)/1 var(--pixel);
+  color:var(--mint);
+}
+.fc-caption span+span {font:600 clamp(12px,3cqi,14px)/1.1 var(--mono);color:var(--dim)}
+.fc-caption.fc-extra {color:var(--gold);margin-top:16px}
+.fc-jobs {display:grid;gap:clamp(6px,1.5cqi,12px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.fc-perks {grid-template-columns:repeat(4,minmax(0,1fr))}
+.fc-game .fc-job {
+  background:#30294f;
+  border:2px solid var(--fc-tone);
+  color:var(--fc-tone);
+  box-shadow:0 4px #17142e,inset 0 -3px #201a3f;
+  padding:7px 0 9px;
+  border-radius:5px;
+  font:700 clamp(15px,4.3cqi,20px)/1 var(--pixel);
+}
+.fc-job strong {font-weight:inherit}
+.fc-game .fc-job.fc-chosen {
+  background:var(--fc-tone);
+  box-shadow:inset 0 -3px #17142e33,0 4px #17142e;
+  color:var(--ink);
+}
+.fc-units {justify-content:center;height:16px;margin-top:6px;gap:2px}
+.fc-units i {width:clamp(8px,2.3cqi,13px);height:clamp(8px,2.3cqi,13px);background:currentColor;box-shadow:inset 0 -2px #17142e44}
+.fc-units b {font:700 clamp(12px,3.6cqi,15px)/1 var(--mono);gap:2px;margin-left:5px}
+.fc-game .fc-job.fc-done {background:#201e38;color:#bdb5d9;border-color:#625988;box-shadow:none}
+.fc-done .fc-units>* {display:none}
+.fc-done .fc-units::before {content:'Undo';font:600 12px var(--mono)}
+.fc-actions {gap:12px;margin-top:20px}
+.fc-actions button {
+  font:700 20px/1 var(--pixel);
+  justify-content:center;
+  background:var(--mint);
+  color:var(--ink);
+  height:44px;
+  border-radius:4px;
+  gap:8px;
+  flex:2;
+  box-shadow:0 4px #2ba884;
+}
+.fc-actions button:first-child {flex:1;background:#514877;color:var(--paper);box-shadow:0 4px #211c40}
+.fc-actions button:disabled {background:#4a4269;color:#aaa0c4;box-shadow:0 4px #241f41;cursor:default}
+@media (hover:hover) { .fc-game button:hover:enabled:not(.fc-lane) {filter:brightness(1.19)} }
+@container (max-width:315px) {
+  .fc-game .fc-job {font-size:13px}
+  .fc-units b {margin-left:2px}
+}
+
+@keyframes fc-land {
+  0% {filter:brightness(1.45);transform:translateY(-7px)}
+  100% {filter:brightness(1);transform:translateY(0)}
+}
+@keyframes fc-snap {
+  0% {transform:scale(.88)}
+  65% {transform:scale(1.06)}
+  100% {transform:scale(1)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fc-game .fc-drop {animation:fc-land .18s ease-out}
+  .fc-job.fc-chosen {animation:fc-snap .2s ease-out}
+}

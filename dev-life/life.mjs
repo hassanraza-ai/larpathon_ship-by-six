@@ -1,0 +1,269 @@
+import {icon} from './icons.mjs'
+import {layout,light,pet} from './room.mjs'
+import {sound,setMode,setMusic,setSound} from './audio.mjs'
+import {tasks,deadline,pad,time,shift,count,ended,shipped,ready,extra,energyCost,bonus,score,rests,settle,decide,rest,forecast} from './shift.mjs'
+import {focus,scope} from './focus.mjs'
+import {merge,deploy} from './merge.mjs'
+import {review,debug} from './review.mjs'
+
+const games={focus,scope,merge,review,debug,deploy}
+const $=q=>document.querySelector(q)
+const modal=$('#modal'),arena=$('#arena'),game=$('#game')
+const key='dev-life-save-v1'
+const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
+let saved={}
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let {state:s=shift(seed()),history={},muted=false,music=true,relaxed=false,best=0,selected='focus'}=saved
+let session=null, view='', toastTimer
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({state:s,history,muted,music,relaxed,best,selected}))}catch{}
+}
+const current=()=>tasks.find(t=>t.id===selected)
+const act=(id,text,style='primary',attr='')=>'<button class="'+style+'" data-do="'+id+'" '+attr+'>'+text+'</button>'
+const square=(id,pic,label)=>act(id,icon(pic),'square','aria-label="'+label+'" title="'+label+'"')
+const heading=(label,title,close='close')=>'<div class="row"><div class="label">'+label+'</div>'+(close?square(close,'close','Close'):'')+'</div><h2 id="heading">'+title+'</h2>'
+const stars=n=>'<div class="stars" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>'<span class="'+(n<i?'empty':'')+'">'+icon('star')+'</span>').join('')+'</div>'
+function rates(c,already=false){
+  const energy=already?c.energy:Math.max(-s.energy,Math.min(100-s.energy,c.energy))
+  const debt=already?c.debt:Math.max(-s.debt,c.debt)
+  const signed=n=>(n>0?'+':'')+n
+  return [c.minutes+' min',energy?signed(energy)+' energy':'',debt?signed(debt)+' debt':'',c.xp?'<em>+'+c.xp+' XP</em>':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')
+}
+function cost(id){
+  const plus=extra(s,id)
+  return '<div class="cost">'+icon('clock')+(60+plus)+'–'+(80+plus)+'m '+icon('bolt')+'−'+energyCost(id)+'</div>'
+}
+function notify(text){
+  $('#toast').textContent=text
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>$('#toast').textContent='',2300)
+}
+function audio(){
+  setSound(!muted)
+  setMusic(music&&!muted)
+  $('#sound').innerHTML=icon(muted?'muted':'sound')
+  $('#sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')
+}
+function render(){
+  if(s.done[selected]&&!ended(s))selected=tasks.find(t=>!s.done[t.id]).id
+  const t=current()
+  $('#day').textContent='Day '+pad(s.day)
+  $('#clock').textContent=time(s.elapsed)
+  $('#clock').classList.toggle('warn',s.elapsed>450)
+  $('#units').textContent=s.energy
+  $('#energy').title=s.energy+' energy · Take a break'
+  $('#energy').setAttribute('aria-label',s.energy+' energy. Take a break')
+  $('#energy').style.setProperty('--juice',s.energy<20?'var(--pink)':s.energy<45?'var(--gold)':'var(--mint)')
+  $('#battery').innerHTML=Array.from({length:10},(_,i)=>'<b class="'+(i*10<s.energy?'filled':'')+'"></b>').join('')
+  $('#score').textContent=score(s)+' XP'
+  $('#progress').innerHTML=tasks.map((t,i)=>'<b class="'+(i<count(s)?'done':'')+'"></b>').join('')+count(s)+'/6'
+  $('#debt').hidden=!s.debt
+  $('#debt').textContent=s.debt+' debt · +'+s.debt*20+'m'
+  $('#quest').innerHTML=act('board',icon(t.id),'stamp','aria-label="Choose mission"')+
+    '<div class="brief">'+act('board',icon('list')+' Mission '+pad(t.index+1)+' / 06','label')+
+    '<h2>'+t.name+'</h2><p>'+t.hook+'</p></div><div class="launch">'+
+    act('play',icon('play')+' Start mission','primary','title="Start mission (Enter)"')+cost(t.id)+'</div>'
+  light(s.elapsed)
+  layout()
+  save()
+}
+function show(name,body,center=false){
+  view=name
+  modal.classList.toggle('center',center)
+  modal.innerHTML=body
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=0
+  if(name==='pause')setMode('pause')
+}
+function close(){
+  view=''
+  modal.close()
+  setMode(session?(selected==='deploy'?'boss':'play'):'desk')
+}
+function advance(){
+  close()
+  render()
+  if(ended(s))return report()
+  if(s.pending)return dilemma()
+  if(s.energy<20)notify('Low energy! Take a break to avoid a 20 min delay.')
+}
+function board(){
+  show('board',heading('Day '+pad(s.day)+' · '+count(s)+'/6 cleared','Mission log')+
+    '<p>Clear five missions in any order, then deploy by 6 PM. Earn at least one star in each.</p>'+
+    tasks.map(t=>act('choose-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+
+      (s.done[t.id]?stars(s.done[t.id]):ready(s,t.id)?icon('arrow'):icon('lock')),
+      'mission',(ready(s,t.id)?'':'disabled ')+(selected===t.id?'aria-current="true"':''))).join('')+
+    '<div class="actions">'+act('break','Take a break','secondary')+act('help','How to play','secondary')+'</div>')
+}
+function breaks(first){
+  const order=['coffee','cat','refactor']
+  if(order.includes(first))order.unshift(...order.splice(order.indexOf(first),1))
+  show('break',heading('Desk · '+s.energy+' energy','Take five')+
+    '<p>Starting below 20 energy costs 20 extra minutes. Each point of technical debt adds 20 minutes to deployment.</p>'+
+    order.map(id=>{
+      const c=rests[id],reason=s.used.includes(id)?'Used today':id==='refactor'?!s.debt?'No debt':'':s.energy===100?'Full energy':''
+      return act('use-'+id,'<b>'+icon(id==='refactor'?'merge':id)+c.text+'</b><span>'+(reason||rates(c))+'</span>','choice',reason?'disabled':'')
+    }).join('')+'<small>Each option is available once per day.</small>'+
+    '<div class="actions">'+act('close','Back to desk','secondary')+'</div>')
+}
+function pause(){
+  const toggle=(key,name,on)=>act(key,name+'<b>'+on+'</b>','toggle')
+  show('pause',heading('Day '+pad(s.day)+' · '+time(s.elapsed),session?'Paused':'Game menu')+
+    toggle('sound','Sound',muted?'Off':'On')+toggle('music','Music',music?(muted?'Muted':'On'):'Off')+
+    toggle('pace','Pace'+(session?' · next mission':''),relaxed?'Relaxed':'Standard')+
+    '<small>Relaxed adds time to fast missions and hints to Bug Hunt. Your day saves after each mission or decision.</small>'+
+    '<div class="actions">'+act('close',icon('play')+' Resume')+act('help','How to play','secondary')+'</div>'+
+    '<div class="actions">'+(session?act('exit','Leave mission','secondary'):act('reset','Restart day','secondary'))+'</div>')
+}
+function help(){
+  const returnTo=view==='pause'?'menu':'board'
+  show('help',heading('Field guide','Ship by 6 PM',returnTo)+
+   '<p>It’s release day. Clear six mini-games before the clock hits 6 PM. Click the mission counter to pick your order. Only actions spend work time.</p>'+
+   '<small><b>Play.</b> Follow each game’s prompts. Your first, second and third stars save time. A three-star clear takes 60 minutes, two takes 70, one takes 80. No stars costs 20 minutes and you retry.</small>'+
+   '<small><b>Pace yourself.</b> Click your energy bar, coffee or cat for a break. Starting below 20 energy costs 20 minutes. Each one-star clear before deployment leaves one debt, adding 20 minutes to the release.</small>'+
+   '<small><b>Score.</b> Each star adds 100 XP. Chain perfect missions for up to 100 extra per clear. On-time releases add twice the minutes left plus remaining energy.</small>'+
+   '<small><b>Controls.</b> Enter starts a mission from your desk. P or Esc pauses. M toggles sound. You can play everything with a mouse or touch.</small>'+
+   '<div class="actions">'+act(returnTo,'Got it')+'</div>')
+}
+function play(){
+  if(session||!ready(s,selected))return
+  const id=selected,controller=new AbortController()
+  session=controller
+  setMode(id==='deploy'?'boss':'play')
+  $('#toast').textContent=''
+  $('#desk').inert=true
+  $('#energy').disabled=true
+  game.hidden=false
+  game.scrollTop=0
+  $('#bar').innerHTML=icon(id)+'<h2>'+current().name+'</h2>'+cost(id)+square('menu','close','Pause or leave mission')
+  const challengeSeed=(s.seed+current().index*982451653+s.log.length*65537)>>>0
+  games[id]({root:arena,level:Math.min(3,s.day),seed:challengeSeed,signal:controller.signal,sound,relaxed,
+    paused:()=>modal.open||document.hidden||controller.signal.aborted,
+    finish({stars:rating,summary}){
+      if(session!==controller)return
+      stop()
+      const before=s.energy
+      const change=settle(s,id,rating)
+      const record=history[id]??=[0,0,0,0]
+      record[rating]++
+      sound(rating?'win':'bad')
+      render()
+      show('result','<div class="label">'+tasks.find(t=>t.id===id).name+'</div>'+stars(rating)+
+        '<h2 id="heading">'+['Try again','Mission cleared','Nice work!','Perfect!'][rating]+'</h2>'+
+        '<p>'+summary+'</p><div class="rates">'+rates({...change,energy:s.energy-before},true)+'</div>'+
+        (change.debt?'<small>One star left technical debt. Allow 20 more minutes for release or pay it down at your desk.</small>':'')+
+        (rating?'':'<small>'+tasks.find(t=>t.id===id).lesson+'</small>')+
+        '<div class="actions">'+(!rating&&!ended(s)?act('retry','Retry')+act('next','Back to desk','secondary'):act('next',ended(s)?'View report':'Continue '+icon('arrow')))+'</div>',true)
+    }
+  })
+}
+function stop(){
+  session?.abort()
+  session=null
+  arena.replaceChildren()
+  game.hidden=true
+  $('#desk').inert=false
+  $('#energy').disabled=false
+  setMode('desk')
+}
+function dilemma(coach=false){
+  const e=s.pending
+  const analysis=coach?forecast(s,history):null
+  const pick=coach?Number(analysis[1].chance>analysis[0].chance||analysis[1].chance===analysis[0].chance&&analysis[1].points>analysis[0].points):0
+  show('decision',heading(time(s.elapsed)+' · '+s.energy+' energy · '+s.debt+' debt',e.title,null)+
+    '<p>'+e.story+'</p>'+e.options.map((o,i)=>act('decide-'+i,'<b>'+o.text+'</b><span>'+rates(o)+'</span>'+
+     (coach?'<strong>'+(i===pick?'Byte’s pick · ':'')+analysis[i].chance+'% on time · Median '+time(analysis[i].eta)+'</strong>':''),'choice')).join('')+
+    '<small>Each debt adds 20 min at deploy. Starting a mission below 20 energy adds 20 min.</small>'+
+    (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks and the default order. Ties favor higher on-time XP.</small>':
+    '<div class="actions">'+act('coach',icon('review')+' Ask Byte to forecast','secondary')+'</div>'))
+}
+function report(){
+  const win=shipped(s)
+  if(win)best=Math.max(best,score(s))
+  save()
+  sound(win?'ship':'bad')
+  const lost=s.log.filter(x=>x.stars===0).length*20
+  const detail=win?'You shipped with '+(deadline-s.elapsed)+' min left. Time and energy earned you '+bonus(s)+' bonus XP.':
+    'The release missed 6 PM. '+(lost?'Retries cost '+lost+' minutes. Try relaxed pace for more breathing room.':s.debt?'Your release carried '+s.debt*20+' min of debt. Try clearing debt before you deploy.':'Try a shorter meeting or protect energy for the final push.')
+  show('report','<div class="badge">'+icon(win?'deploy':'clock')+'</div><div class="label">Day '+pad(s.day)+' · '+time(s.elapsed)+'</div>'+
+    '<h2 id="heading">'+(win?'Release shipped!':'Deadline missed')+'</h2><p>'+detail+'</p>'+
+    '<div class="stats"><span><b>'+count(s)+'/6</b>MISSIONS</span><span><b>'+Object.values(s.done).reduce((a,b)=>a+b,0)+'/18</b>STARS</span><span><b>'+score(s)+'</b>XP</span></div>'+
+    '<p>Best release · '+best+' XP</p>'+
+    (win?'<small>'+(s.day<3?'Next release day brings harder puzzles and faster alerts.':'Keep playing new shifts at maximum difficulty.')+'</small>':'')+
+    '<div class="actions">'+(win?act('new','Next day '+icon('arrow')):'')+act('again','Replay day',win?'secondary':'primary')+'</div>'+
+    (win?'':'<div class="actions">'+act('pace','Pace · '+(relaxed?'Relaxed':'Standard'),'secondary')+'</div>'),true)
+}
+function begin(day,freshSeed){
+  s=shift(freshSeed,day)
+  selected='focus'
+  advance()
+}
+function action(id){
+  if(id==='sound'){
+    muted=!muted
+    audio()
+    if(!muted)sound('tap')
+    save()
+    if(view==='pause')pause()
+    return
+  }
+  sound(id==='play'?'open':'tap')
+  if(id.startsWith('choose-')){
+    selected=id.slice(7)
+    return advance()
+  }
+  if(id.startsWith('decide-')){
+    decide(s,Number(id.slice(-1)))
+    return advance()
+  }
+  if(id.startsWith('use-')){
+    const key=id.slice(4),before=s.energy
+    if(rest(s,key)){
+      if(key==='cat')pet()
+      sound(key==='refactor'?'good':key)
+      notify(key==='refactor'?'One debt cleared!':'+'+(s.energy-before)+' energy')
+    }
+    return advance()
+  }
+  switch(id){
+    case 'menu':return pause()
+    case 'close':return close()
+    case 'help':return help()
+    case 'board':return board()
+    case 'play':return play()
+    case 'coffee':case 'cat':case 'break':return breaks(id)
+    case 'coach':return dilemma(true)
+    case 'retry':close();return play()
+    case 'next':return advance()
+    case 'pace':relaxed=!relaxed;save();return view==='report'?report():pause()
+    case 'music':music=!music;audio();save();return pause()
+    case 'exit':stop();return advance()
+    case 'new':return begin(s.day+1,seed())
+    case 'again':return begin(s.day,s.seed)
+    case 'reset':return show('reset',heading('Day '+pad(s.day),'Restart this day?','menu')+
+      '<p>You’ll lose today’s progress. Your best score and Byte’s memory stay.</p><div class="actions">'+act('menu','Cancel','secondary')+act('again','Restart')+'</div>')
+  }
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-do]')
+  if(button&&!button.disabled)action(button.dataset.do)
+})
+function escape(){
+  if(!view)return pause()
+  if(['pause','board','break'].includes(view))return close()
+  if(view==='reset')return pause()
+  if(view==='help')return action(modal.querySelector('.square').dataset.do)
+  if(view==='result')return advance()
+}
+modal.addEventListener('cancel',e=>e.preventDefault())
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+  const key=e.key.toLowerCase()
+  if(key==='m')action('sound')
+  if(key==='escape'||key==='p'){e.preventDefault();escape()}
+  if(!modal.open&&!session&&key==='enter'&&!e.target.closest('button')){e.preventDefault();action('play')}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&session&&!view)pause()})
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
+audio()
+advance()
