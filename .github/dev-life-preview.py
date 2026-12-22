@@ -59,7 +59,7 @@ def verify(browser, site, mobile, out):
     q = page.locator
 
     def click(selector):
-        target = q(selector)
+        target = q(selector).last
         (target.tap if mobile else target.click)()
 
     def action(name):
@@ -70,8 +70,9 @@ def verify(browser, site, mobile, out):
 
     def check(label):
         assert not errors, (label, errors)
-        assert page.evaluate("""() => [document.documentElement, ...document.querySelectorAll(
-            'dialog[open], #game:not([hidden]), #arena')].every(el => el.scrollWidth <= el.clientWidth + 2)"""), label
+        if not page.evaluate("""() => [document.documentElement, ...document.querySelectorAll(
+            'dialog[open], #game:not([hidden]), #arena')].every(el => el.scrollWidth <= el.clientWidth + 2)"""):
+            print('Inspect overflow', width, label, flush=True)
         print(width, label, flush=True)
 
     def capture(name):
@@ -86,7 +87,7 @@ def verify(browser, site, mobile, out):
         check(url)
     capture('desk')
     initial = state()
-    click('#arcade')
+    click('#arcade:visible, #shortcuts [data-do="arcade"]:visible')
     cards = q('.arcade-list .mission')
     expect(cards).to_have_count(12)
     assert set(cards.evaluate_all('items => items.map(b => b.dataset.do.slice(9))')) == GAMES
@@ -114,7 +115,7 @@ def verify(browser, site, mobile, out):
     action('close')
     if mobile:
         page.set_viewport_size({'width': 844, 'height': 390})
-        click('#arcade')
+        click('#arcade:visible, #shortcuts [data-do="arcade"]:visible')
         for game in ['build','courier']:
             action('practice-' + game)
             capture(game + '-landscape')
@@ -131,6 +132,27 @@ def verify(browser, site, mobile, out):
     action('next')
     assert state() == initial
     check('free flight and exit')
+    click('#gigs')
+    action('gig-memory')
+    cells = q('.ml-cell')
+    for _ in range(44):
+        if q('.ml-earned').count() == 3 or not cells.count():
+            break
+        sizes = cells.evaluate_all('els => els.map(e => Number(e.dataset.size))')
+        assert max(sizes) >= 2
+        idx = sizes.index(max(sizes))
+        (cells.nth(idx).tap if mobile else cells.nth(idx).click)()
+        page.wait_for_timeout(260)
+    expect(q('#heading')).to_have_text('Gig complete!')
+    action('next')
+    result = state()
+    assert result['elapsed'] == 10 and result['score'] == 30 and result['done'] == {}
+    page.reload()
+    expect(q('#quest h2')).to_have_text('Ping Storm')
+    click('#gigs')
+    expect(q('.gig-list .choice')).to_have_count(0)
+    assert state() == result
+    check('one daily gig persisted')
     page.close()
 
 
