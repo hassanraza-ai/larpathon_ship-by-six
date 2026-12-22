@@ -115,7 +115,8 @@ def verify(browser, site, mobile, out):
     action('close')
     if mobile:
         page.set_viewport_size({'width': 844, 'height': 390})
-        click('#arcade:visible, #shortcuts [data-do="arcade"]:visible')
+        expect(q('#shortcuts')).to_be_hidden()
+        click('#arcade')
         for game in ['build','courier']:
             action('practice-' + game)
             capture(game + '-landscape')
@@ -308,22 +309,19 @@ if __name__ == '__main__':
     opts = args.parse_args()
     if opts.screenshots:
         opts.screenshots.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chrome')
-        try:
-            failures = []
-            for small in (False, True):
-                try:
-                    verify(browser, opts.site.rstrip('/') + '/', small, opts.screenshots)
-                except Exception as exc:
-                    if opts.screenshots:
-                        for ctx in browser.contexts:
-                            for page in ctx.pages:
-                                page.screenshot(path=opts.screenshots / f'failure-{small}.png')
-                                page.close()
-                    failures.append(exc)
-                    import traceback
-                    traceback.print_exc()
-            assert not failures, failures
-        finally:
-            browser.close()
+    from concurrent.futures import ThreadPoolExecutor
+    def run(small):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel='chrome')
+            try:
+                verify(browser, opts.site.rstrip('/') + '/', small, opts.screenshots)
+            except Exception:
+                if opts.screenshots:
+                    for ctx in browser.contexts:
+                        for page in ctx.pages:
+                            page.screenshot(path=opts.screenshots / f'failure-{small}.png')
+                raise
+            finally:
+                browser.close()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(run, [True, False]))
