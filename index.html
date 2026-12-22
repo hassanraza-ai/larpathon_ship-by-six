@@ -54,7 +54,7 @@ function next(){
 }
 function reset(){board=initial.slice();sel=0;historyList=[];hints=0;render('Choose a start time for Code. You can defer one pink slot.')}
 function play(j){
- if(!board.includes(null))return
+ if(tasks.every((_,k)=>board.includes(k)))return
  const v=board[j]
  if(v===-1&&board.filter(x=>x===-1).length===3)return render('You already deferred one interruption. Undo to change it.')
  if(v===null&&!valid(board,sel,j))return render('That task needs '+lengths[sel]+' open slots in one row.')
@@ -65,7 +65,7 @@ function play(j){
  render(v===-1?'Deferred. That time is yours now.':'Pick a slot for '+tasks[sel]+'. Tap a placed task to move it.')
 }
 function render(msg){
- const win=!board.includes(null)
+ const win=tasks.every((_,k)=>board.includes(k))
  $('#id').textContent='DAY '+String(day).padStart(2,0)+'  /  '+hints+' HINTS'
  $('#msg').textContent=win?'It fits! Three hours, six tasks and one well-placed no.':msg
  $('#tray').replaceChildren()
