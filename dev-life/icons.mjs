@@ -1,6 +1,56 @@
 // Small original pixel sprites, drawn on integer grids.
 const colors={x:'#110f26',K:'#2a2349',s:'#65568e',l:'#b2a3e9',w:'#fff8e4',g:'#64f6bd',t:'#269e99',b:'#69d3ff',v:'#6352d3',y:'#ffd34d',o:'#ef8631',r:'#e4486b',p:'#ff83a9',u:'#a775fb',h:'#ab4e40'}
 const sprites={
+  pad:`
+...xxxxx....xxxxx...
+..xwwwwwxxxxwwwwwx..
+.xxllllllllllllllxx.
+.xllKKllllllllppplx.
+xlllKKlllllllgpppllx
+xlKKKKKKllllgggllllx
+xlKKKKKKlllllglllslx
+xlllKKllllllllllsssx
+xlllKKllxxxxllllsssx
+xlllsxxx....xxxlsssx
+xllsx..........xsssx
+xssx............xssx
+.xx..............xx.
+`,
+  tabs:`
+.xxxxxxxxxxxxxx...
+xwuuuuuulllllllx..
+xuuuuuuuullllllx..
+xxxxxxxxxxxxxxlx..
+xlpppppppxxxxxx...
+xpxxxxxxxxxxxxxx..
+xpxgbbbblxwwwwwwx.
+xxxgbbbblxxxxxxwx.
+..xgggggggggggtwx.
+..xxxxxxxxxxxxxxx.
+..xwwwwwwwwwwwwlx.
+..xwwKKKKKKKwwwlx.
+..xwwwwwwwwwwwwlx.
+..xwwKKKKKwwwwwlx.
+..xwwwwwwwwwwwwlx.
+...xxxxxxxxxxxxx..
+`,
+  deps:`
+.....xxxxxxxx.....
+....xwwggygggx....
+....xwgggyggtx....
+....xwggggggtx....
+....xttttttttx....
+.....xxxxxxxx.....
+........yy........
+..yyyyyyyyyyyyyy..
+..yo..........yo..
+.xxxxxx....xxxxxx.
+xwyyoyyx..xwpprppx
+xwyyoyox..xwpprprx
+xyyyyyox..xppppprx
+xoooooox..xrrrrrrx
+.xxxxxx....xxxxxx.
+`,
   pc:`
 ....xxxxx.............
 ...xyyyyyx............
@@ -285,9 +335,10 @@ export function icon(id) {
   if(cache[id]) return cache[id]
   const rows=(sprites[id]||'').trim().split('\n')
   const size=paths[id]?16:Math.max(rows.length,...rows.map(row=>row.length))
+  const offset=Math.floor((size-Math.max(...rows.map(row=>row.length)))/2)
   const shapes={}
   rows.forEach((row,y)=>[...row].forEach((color,x)=>{
-    if(colors[color]) shapes[color]=(shapes[color]||'')+'M'+x+' '+y+'h1v1h-1z'
+    if(colors[color]) shapes[color]=(shapes[color]||'')+'M'+(x+offset)+' '+y+'h1v1h-1z'
   }))
   const body=paths[id]?'<path fill="currentColor" fill-rule="evenodd" d="'+paths[id]+'"/>':
     Object.entries(shapes).map(([c,d])=>'<path fill="'+colors[c]+'" d="'+d+'"/>').join('')
