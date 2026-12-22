@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Timebox</title>
+<style>
+@font-face{font-family:N;src:url(assets/nunito-latin-wght-normal.woff2);font-weight:200 1000}
+*{box-sizing:border-box}body{font:800 16px N,system-ui;margin:0;color:#2b2054;background:radial-gradient(#c8c5e4 1px,transparent 1.4px) 0 0/20px 20px,#eeedfa;min-height:100vh;display:grid;place-items:center}
+main{width:min(94%,740px);margin:20px auto;background:#fffdfa;border:2px solid;padding:clamp(12px,4vw,32px);border-radius:24px;box-shadow:0 7px #302856}
+header,footer,#tray{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(36px,7vw,62px);letter-spacing:-.07em;margin:0;line-height:1}p{line-height:1.4}
+button{background:white;border:2px solid;color:inherit;font:inherit;cursor:pointer;padding:9px 14px;border-radius:12px;box-shadow:0 3px;transition:transform .15s}
+button:enabled:hover{transform:translateY(-2px)}button:disabled{opacity:.42;cursor:default;box-shadow:none}
+#board{display:grid;grid-template-columns:auto repeat(6,1fr);align-items:center;gap:5px;margin:20px 0}
+#board button{padding:0;height:clamp(48px,8vw,70px);min-width:0;font-size:clamp(10px,2.3vw,16px)}
+#board b{text-align:center;font-size:.75em;color:#726d91}
+button.busy{background:repeating-linear-gradient(125deg,#ffcfc5,#ffcfc5 5px,#ffb9af 6px,#ffb9af 9px)}
+#tray button{flex:1;min-width:25%;padding:8px;font-size:clamp(12px,2vw,16px)}
+#tray button.sel{outline:3px solid #5133f8;outline-offset:2px}
+#tray i{display:inline-block;margin-left:3px;width:.48em;height:.7em;border-radius:2px;background:currentColor}
+#msg{background:#342365;color:white;padding:12px 16px;border-radius:12px;min-height:52px;font-size:.97em}
+#id{color:#6b55c1;font-size:.9em}#hint,#again{background:#ffea7d}small{display:block;text-transform:uppercase;letter-spacing:2px;margin-top:22px;color:#6553bc}
+</style>
+<main>
+<header><h1>Timebox.</h1><span id="id"></span></header>
+<p>My calendar has enough minutes, but no room to focus. Fit every task into one unbroken stretch. Tap one pink interruption to defer it.</p>
+<small>Pick a task · each bar is 10 min</small>
+<div id="tray"></div>
+<div id="board"></div>
+<p id="msg" role="status"></p>
+<footer><button id="undo">Undo</button><button id="reset">Reset</button><button id="hint">Hint</button><button id="again" hidden>Next day →</button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const tasks=['Code','Test','Demo','Edit','Pitch','Push'],lengths=[4,3,3,2,2,1],colors=['#b8a6ff','#71ddd8','#ffdf69','#9ee28c','#ffb277','#99caff']
+const valid=(b,i,j)=>j%6+lengths[i]<=6&&b.slice(j,j+lengths[i]).every(x=>x===null)
+function solve(b){
+ const i=tasks.findIndex((_,n)=>!b.includes(n))
+ if(i<0)return []
+ if(b.filter(x=>x===-1).length===4){
+   for(let j=0;j<b.length;j++)if(b[j]===-1){
+     const r=solve(b.with(j,null));if(r)return [[-1,j],...r]
+   }
+ }else for(let j=0;j<b.length;j++)if(valid(b,i,j)){
+    const r=solve(b.slice().fill(i,j,j+lengths[i]));if(r)return [[i,j],...r]
+ }
+ return null
+}
+let day=0,board,historyList,sel,initial,hints
+function next(){
+ day++
+ do{
+   initial=Array(18).fill(null)
+   while(initial.filter(v=>v===-1).length<4)initial[Math.floor(Math.random()*18)]=-1
+ }while(!solve(initial))
+ reset()
+}
+function reset(){board=initial.slice();sel=0;historyList=[];hints=0;render('Choose a start time for Code. You can defer one pink slot.')}
+function play(j){
+ if(!board.includes(null))return
+ const v=board[j]
+ if(v===-1&&board.filter(x=>x===-1).length===3)return render('You already deferred one interruption. Undo to change it.')
+ if(v===null&&!valid(board,sel,j))return render('That task needs '+lengths[sel]+' open slots in one row.')
+ historyList.push([board.slice(),sel])
+ if(v===-1)board[j]=null
+ else if(v!==null){board=board.map(x=>x===v?null:x);sel=v}
+ else{board.fill(sel,j,j+lengths[sel]);sel=tasks.findIndex((_,i)=>!board.includes(i))}
+ render(v===-1?'Deferred. That time is yours now.':'Pick a slot for '+tasks[sel]+'. Tap a placed task to move it.')
+}
+function render(msg){
+ const win=!board.includes(null)
+ $('#id').textContent='DAY '+String(day).padStart(2,0)+'  /  '+hints+' HINTS'
+ $('#msg').textContent=win?'It fits! Three hours, six tasks and one well-placed no.':msg
+ $('#tray').replaceChildren()
+ tasks.forEach((t,i)=>{
+   const b=document.createElement('button');b.innerHTML=t+' '+(board.includes(i)?'✓':'<i></i>'.repeat(lengths[i]))
+   b.style.background=colors[i];b.disabled=board.includes(i);b.className=i===sel?'sel':''
+   b.onclick=()=>{sel=i;render('Place '+tasks[i]+' in '+lengths[i]+' open slots on one row.')}
+   $('#tray').append(b)
+ })
+ $('#board').innerHTML='<b>PM</b>'+Array.from({length:6},(_,j)=>'<b>:'+j+'0</b>').join('')
+ board.forEach((v,j)=>{
+   if(j%6===0)$('#board').insertAdjacentHTML('beforeend','<b>'+(3+j/6)+'</b>')
+   const b=document.createElement('button');b.onclick=()=>play(j);b.dataset.slot=j
+   b.textContent=v===null?'·':v===-1?'Ping':board[j-1]===v?'—':tasks[v]
+   if(v===-1)b.className='busy'
+   if(v!==null&&v>=0)b.style.background=colors[v]
+   b.setAttribute('aria-label',at(j)+' '+(v===null?'open':v===-1?'defer interruption':tasks[v]))
+   $('#board').append(b)
+ })
+ $('#again').hidden=!win;$('#hint').disabled=win;$('#undo').disabled=!historyList.length
+}
+const at=j=>(3+Math.floor(j/6))+':'+(j%6)+'0'
+$('#hint').onclick=()=>{
+ const s=solve(board);hints++
+ if(!s)return render('No full schedule from here. Undo or move a placed task.')
+ const [i,j]=s[0];if(i>=0)sel=i
+ render((i<0?'Defer the ping':'Start '+tasks[i])+' at '+at(j)+' PM.')
+ $('[data-slot="'+j+'"]').style.outline='3px solid #5133f8'
+}
+$('#undo').onclick=()=>{[board,sel]=historyList.pop();render('Last move undone.')}
+$('#reset').onclick=reset;$('#again').onclick=next
+next()
+</script></html>
