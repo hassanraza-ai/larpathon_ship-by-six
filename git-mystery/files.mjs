@@ -28,3 +28,14 @@ export function probe(s,n){
 export const halfway=s=>Math.floor((s.low+s.high)/2)
 export const format=n=>'#'+String(n).padStart(3,'0')
 
+// Either of the two central builds minimizes the worst case for an odd range.
+export function carefulProbe(s,n,usedHint){
+ const left=n-s.low,right=s.high-n
+ const bad=probe(s,n)
+ if(bad===null)return null
+ const precise=Math.abs(left-right)<=1&&!usedHint
+ s.chain=precise?(s.chain||0)+1:0
+ const extra=s.chain===3&&!s.earned
+ if(extra){s.earned=true;s.left++}
+ return {bad,precise,extra,eliminated:left+right-(s.high-s.low)}
+}

@@ -15,3 +15,20 @@ for(let i=0;i<4;i++){
   }
 }
 console.log(total+' secrets found in budget')
+import {carefulProbe} from './files.mjs'
+for(let r=0;r<4;r++){
+ for(let n=1;n<=2**(r+4);n++){
+  const s=openCase(r,n)
+  while(s.high-s.low>1){
+   const res=carefulProbe(s,halfway(s),false)
+   assert.ok(res.precise)
+   assert.ok(res.eliminated>0)
+  }
+  assert.equal(s.high,n)
+  assert.equal(s.earned,true)
+  assert.equal(s.left,r<2?2:1)
+ }
+}
+const testHint=openCase(0,9)
+assert.equal(carefulProbe(testHint,8,true).precise,false)
+assert.equal(carefulProbe(testHint,8,false),null)

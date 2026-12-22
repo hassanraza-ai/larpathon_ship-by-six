@@ -1,0 +1,73 @@
+.title:after{opacity:.86;animation:rain 1.15s infinite linear}
+.title .primary:after{display:inline-block;content:' ';background:currentColor;width:.55em;height:1em;vertical-align:text-bottom;margin-left:.52em;animation:cursor 1.2s step-end infinite}
+@keyframes cursor{50%{opacity:0}}
+.banner{min-height:clamp(162px,23svh,245px)}
+.banner div{padding:1.2em 0 2.85em}
+.banner:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(107deg,transparent 0px 12px,#cce2f01a 13px,transparent 15px 25px);animation:rain 1.05s linear infinite;mask-image:linear-gradient(90deg,transparent 22%,black)}
+.sheet{--padding:clamp(16px,1.7vw,28px);padding:0 var(--padding) var(--padding);margin-top:-22px}
+.chase{margin:0 calc(0px - var(--padding)) 1em;border-radius:3px 3px 0 0;overflow:hidden;background:#122831;position:relative}
+#alley{display:block;width:100%;height:88px}
+.dispatch{padding:.57em var(--padding);font-size:.96em;font-weight:600;color:var(--ivory);display:flex;align-items:center;gap:1em;line-height:1.32}
+.dispatch b{font:400 1.04em T;color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
+#line{flex:1}
+#chain{display:flex;align-items:center;gap:5px;font:750 .82em M;color:#ffcb68;white-space:nowrap}
+#chain i{display:inline-block;height:12px;width:12px;border:1.7px solid #ffbf65;transform:rotate(-12deg);border-radius:3px}
+#chain .lit{background:#ffbf65;box-shadow:0 0 7px #ffc44688}
+#chain.won{color:#83e0ac}
+#ruler{margin-top:.9em}
+#ruler span{height:12px}
+#grid{margin:.87em 0}
+#grid button{font-weight:800;padding:.65em .12em}
+#grid button:enabled:hover{background:#f9c265}
+#grid button.suggest{border:2px solid #995a19;box-shadow:0 0 0 3px #edb74177}
+#grid button:disabled:not(.passed,.failed){text-decoration:line-through}
+#grid button.failed,#grid button.passed{font-weight:900}
+#grid button:disabled{cursor:default}
+#grid button.joined{animation:reveal .28s both}
+#grid.tight button{padding:.38em .1em}
+#guide{margin-top:.8em}
+#tip{font-size:.92em}
+#file .evidence{padding:1em 1.1em;background:#fff6dc;box-shadow:2px 3px 0 #79664b59;border-left:5px solid #bb3c20;rotate:-.3deg}
+#file .evidence b{font:800 .88em M;text-transform:uppercase;color:#962f1b;margin-right:.8em}
+#file .closed:after{content:'SOLVED';display:inline-block;rotate:-9deg;font:400 .68em T;letter-spacing:.13em;border:3px double;color:var(--green);padding:.28em .42em .11em;margin-left:.86em;animation:ink .34s both}
+@keyframes ink{from{opacity:.1;scale:2.5;rotate:10deg}80%{scale:.9}}
+#file .diff:disabled{text-decoration:line-through}
+#file .conclusion{font:700 1em M;display:flex;gap:1em;justify-content:space-between;padding:1em;background:var(--ink);color:var(--ivory)}
+#file .conclusion b{color:var(--gold)}
+#file .choice{display:block;width:100%;margin-top:.7em}
+#file .choice:disabled{opacity:.5}
+#clue.pass{box-shadow:inset 5px 0 #339e79}
+#clue.fail{box-shadow:inset 5px 0 #ee603c}
+#budget.danger{color:#b31d13}
+@media(max-width:760px){
+ .banner{min-height:178px}
+ .banner div{padding:3.2em 0 2.3em}
+ .banner p{font-size:.91em}
+ .dispatch{display:grid;grid-template-columns:1fr auto;gap:4px;padding-top:10px;font-size:.88em}
+ #line{grid-column:1/-1;grid-row:2}
+ #chain{grid-row:1;grid-column:2}
+ #chain i{height:10px;width:10px}
+ #grid.dense button{font-size:clamp(10px,2.6vw,13px);padding:.64em .05em}
+ #guide{gap:.54em}
+ #guide #hint{width:100%}
+ #file .conclusion{display:grid;gap:.35em;font-size:.88em}
+ .sheet{--padding:14px}
+ #file .closed:after{font-size:.56em}
+ .row{gap:6px}
+ h3{font-size:1.32em}
+ #subtitle{font-size:.89em}
+ #tip{font-size:.89em}
+}
+@media(max-height:780px) and (min-width:761px){
+ h2{font-size:2.7em}.banner div{padding:1.15em 0 2.4em}
+ .banner{min-height:142px}
+}
+#dial{margin:1.08em 0;display:grid;gap:.6em}
+#limits,#scrub{display:flex;align-items:center;justify-content:space-between;gap:1em}
+#scrub button{font-size:1.18em;line-height:1;width:40px;height:40px;background:#fff6e0;padding:0;flex:none}
+#scrub button:disabled{opacity:.4}
+#limits{font:630 .85em M}
+#buildInput{accent-color:#225e55;flex:1;min-width:0;height:34px;cursor:ew-resize}
+#checkBuild{font:800 1em M;padding:.72em}
+#checkBuild.suggest{outline:3px solid #a95124;outline-offset:3px}
+@media(max-width:440px){#limits{font-size:.75em;gap:.6em}#limits span{text-align:center}}
