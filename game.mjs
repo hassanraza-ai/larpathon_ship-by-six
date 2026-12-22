@@ -64,7 +64,7 @@ function start(i){
   splash(s.boat,'reset');chord(330,440,554,659)
   $('#home').hidden=true;$('#game').hidden=false
   $('#tutorial').hidden=false
-  $('#tutorial').innerHTML='<b>'+charts[i].name+'</b> · Tow all 3 stars to port before 6 PM<br>'+(matchMedia('(pointer:coarse)').matches?'Drag to steer':'Drag or use arrows to steer')+' · Pink extras add weight'
+  $('#tutorial').innerHTML='<b>'+charts[i].name+'</b> · Tow 3 stars to port by 6 PM<br>'+(matchMedia('(pointer:coarse)').matches?'Drag to steer':'Drag or use arrows to steer')+' · Pink extras add weight'
   $('#tasks').innerHTML=s.items.slice(0,3).map(i=>'<span>'+icon('star')+i.name+'</span>').join('')
   hud();draw(s,visualTime,ai&&nav.path,ghost&&trail)
 }
@@ -87,11 +87,13 @@ function finish(){
   const buttons=[]
   if(win&&level<2)buttons.push(['Next · '+charts[level+1].name,()=>start(level+1)])
   buttons.push(['Retry '+charts[level].name,()=>start(level)],['Main menu',home])
+  const cost=Math.round(s.dragTime*180/s.limit)
+  const recap=cost?'<p class="recap">Extra weight cost ~'+cost+' in-game min on this route.</p>':''
   const reason=extras(s)?'The extras weighed you down. Cut one earlier to pick up speed.':essentials(s)<3?'Follow the dotted route to the three gold crates, then head to port.':'Make a beeline for port once you have all three stars.'
   modal('end',win?'Shipped!':'Missed the boat',
     '<p>'+charts[level].name+' · '+clock(gameTime(s))+'</p>'+
     '<div class="stats">'+stat(essentials(s)+'/3','Essentials')+stat(s.cut,'Cuts')+stat(extras(s),'Extras')+'</div>'+
-    (win?'<p><b>'+pts+' points</b> · '+(record?'New best!':'Best '+best[level])+'</p><p class="note">1,000 delivered + '+extras(s)*300+' extras + '+(pts-1000-extras(s)*300)+' for time saved</p><p>'+(level===2?'All three harbors shipped! ': '')+(s.cut?'You made it by letting go.':extras(s)?'You found room for extras.':'A clean run. Just the essentials.')+'</p>':'<p>'+reason+'</p>'),buttons,false)
+    (win?'<p><b>'+pts+' points</b> · '+(record?'New best!':'Best '+best[level])+'</p><p class="note">1,000 delivered + '+extras(s)*300+' extras + '+(pts-1000-extras(s)*300)+' for time saved</p><p>'+(level===2?'All three harbors shipped! ': '')+(s.cut?'You made it by letting go.':extras(s)?'You found room for extras.':'A clean run. Just the essentials.')+'</p>':'<p>'+reason+'</p>')+recap,buttons,false)
 }
 function hud(){
   const n=extras(s),need=3-essentials(s),left=s.limit-s.elapsed
@@ -102,15 +104,15 @@ function hud(){
       el.classList.add('done');el.innerHTML='✓ '+s.items[j].name
     }
   })
-  $('#cut').disabled=!n;$('#cut span').textContent=n?'Cut '+n+' '+(n>1?'extras':'extra'):'Cut extra'
-  if(n>1)$('#cut span').textContent='Cut one ('+n+')'
+  $('#cut').disabled=!n;$('#cut span').textContent=n?'Cut '+s.tow.findLast(i=>i.extra).name:'Cut extra'
+
   $('#mate').setAttribute('aria-pressed',ai)
   const time=clock(gameTime(s)+180*nav.eta/s.limit)
   const save=nav.choices[1]?Math.ceil(nav.eta-nav.choices[1].eta):0
   let msg=need?'Tow the gold stars':'Head to port!'
   if(ai&&Number.isFinite(nav.eta)){
     msg=nav.suggested.drop?'<strong>Cut '+nav.suggested.drop+' now</strong> · ETA '+time:(!need?'Dock now!':n?'+'+n*300+' pts':'ETA '+time)
-    if(n)msg+='<br>Cut one to save ~'+save+'s'
+    if(n)msg+='<br>'+(nav.suggested.drop?'':('ETA '+time+' · '))+'Cut saves ~'+save+'s'
     else if(need)msg+='<br>'+Math.ceil(left)+'s left'
   }else if(n)msg+=' · +'+300*n+' pts'
   if($('#advice').innerHTML!==msg)$('#advice').innerHTML=msg
@@ -133,7 +135,7 @@ window.addEventListener('keydown',e=>{
   }
   if(k==='escape'||k==='p'){e.preventDefault();if(!e.repeat)pause();return}
   if(k===' '){e.preventDefault();if(!e.repeat)drop();return}
-  if(k==='r'){start(level);return}
+  if(k==='r'&&!e.repeat){start(level);return}
   if(['arrowleft','arrowright','arrowdown','arrowup','a','s','w','d'].includes(k)){e.preventDefault();keys.add(k)}
 })
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))

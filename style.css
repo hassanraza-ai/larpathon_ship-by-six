@@ -94,3 +94,5 @@ footer svg{font-size:1.28em}
 @media(max-aspect-ratio:1/1){
 #tutorial{bottom:auto;top:39%;font-size:clamp(11px,3.25vw,15px);padding:.6em .8em}
 }
+.recap{color:#903844;background:#ffe6d3;padding:8px;border-radius:12px;font-size:.86em}
+@media(max-aspect-ratio:1/1){#cut{min-width:93px;font-size:.82em}#advice{font-size:.79em}}

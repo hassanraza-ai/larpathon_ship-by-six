@@ -22,7 +22,7 @@ export function create(level=0,names=labels){
   return {level,boat:{...point(c.start),vx:0,vy:0,angle:0},port:point(c.port),
     islands:c.islands.map(([x,y,r,type])=>({x,y,r,type})),
     items:[...c.core,...c.extra].map((p,id)=>({...point(p),id,name:names[id],extra:id>=3,state:'sea'})),
-    tow:[],elapsed:0,limit:c.time,boost:0,bump:0,cut:0,phase:'ready',events:[],trail:[],nextSample:0}
+    tow:[],elapsed:0,limit:c.time,boost:0,bump:0,cut:0,dragTime:0,phase:'ready',events:[],trail:[],nextSample:0}
 }
 export const extras=s=>s.tow.filter(i=>i.extra).length
 export const essentials=s=>s.tow.length-extras(s)
@@ -46,7 +46,8 @@ export function tick(s,dt,dx,dy){
   if(s.elapsed>=s.limit){s.elapsed=s.limit;s.phase='lost';return}
   if(s.elapsed>=s.nextSample){s.trail.push([Math.round(b.x),Math.round(b.y)]);s.nextSample+=.1}
   s.boost=Math.max(0,s.boost-dt);s.bump=Math.max(0,s.bump-dt)
-  const max=speed(essentials(s),extras(s))*(s.boost>0?1.9:1)/Math.max(1,Math.hypot(dx,dy))
+  const before={x:b.x,y:b.y},count=essentials(s),load=extras(s)
+  const max=speed(count,load)*(s.boost>0?1.9:1)/Math.max(1,Math.hypot(dx,dy))
   const k=1-Math.exp(-dt*(dx||dy?9:12))
   b.vx+=(dx*max-b.vx)*k;b.vy+=(dy*max-b.vy)*k
   b.x=clamp(b.x+dt*b.vx,23,W-23);b.y=clamp(b.y+dt*b.vy,23,H-23)
@@ -62,6 +63,8 @@ export function tick(s,dt,dx,dy){
     if(vn<0){b.vx-=nx*vn*1.3;b.vy-=ny*vn*1.3}
     if(s.bump<=0&&vn<-50){s.bump=.5;s.events.push({type:'bump'})}
   }
+  // The same distance at loaded vs. essential-only cruising speeds.
+  s.dragTime+=dist(b,before)*(1/speed(count,load)-1/speed(count,0))/(s.boost>0?1.9:1)
   for(const i of s.items){
     if(i.state!=='sea'||dist(i,b)>(i.extra?36:46))continue
     i.state='tow';s.tow.push(i);s.events.push({type:'pickup',item:i})

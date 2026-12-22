@@ -40,3 +40,15 @@ test('cutting frees weight in reverse order and never loses a required crate',()
   for(let i=0;i<9;i++)cut(s)
   assert.equal(s.cut,4);assert.equal(essentials(s),1);assert.equal(extras(s),0)
 })
+test('extra drag measures distance, excluding time spent stationary',()=>{
+  const s=create()
+  const i=s.items[3]
+  i.state='tow';s.tow.push(i);s.phase='sailing'
+  tick(s,1,0,0)
+  assert.equal(s.dragTime,0)
+  for(let k=0;k<60;k++)tick(s,1/60,1,0)
+  assert.ok(s.dragTime>.36&&s.dragTime<.46)
+  const prev=s.dragTime
+  cut(s);tick(s,.02,1,0)
+  assert.equal(s.dragTime,prev)
+})
