@@ -190,11 +190,18 @@ function finish(){
   best=Math.max(score,best)
   try{localStorage.setItem('court.best',best)}catch{}
   const mistakes=rounds.filter(r=>!r.win).map(r=>r.topic)
+  
+  function risk(k){
+    const {miss,hit}=profile[k]
+    return (1+miss)/(2+miss+hit)
+  }
+  const readout='<details><summary>How Model 404 adapted</summary><p>Each topic starts at 50% estimated risk of a miss. The opponent samples these estimates to favor weak spots while still exploring. Estimates reset each trial.</p>'+
+    ['Numbers','Text','Order','Boundaries'].map(t=>'<div class="row"><b>'+t+'</b><span>'+(profile[t]?Math.round(100*risk(t))+'% · '+profile[t].miss+' missed':'Unseen')+'</span></div>').join('')+'</details>'
   const summary=won+' of '+used.length+' cases won · '+score+' pts'
   dialog(lives?(won===7?'Perfect trial!':'Case closed!'):'Out of lives',
   '<p><b>'+summary+'</b></p><p>'+ (record?'New personal best!':'Best · '+best+' points')+'</p>'+
   '<p>'+ (mistakes.length?'Your review list: '+[...new Set(mistakes)].join(', ')+'.':'You caught every bad claim and cleared the sound code.')+'</p>'+
-  rounds.map((r,i)=>'<div class="row"><span>'+pad(i+1)+' · '+safe(r.title)+'</span><b class="'+(r.win?'good':'bad')+'">'+(r.win?'+'+r.points:'Miss')+'</b></div>').join(''),
+  rounds.map((r,i)=>'<div class="row"><span>'+pad(i+1)+' · '+safe(r.title)+'</span><b class="'+(r.win?'good':'bad')+'">'+(r.win?'+'+r.points:'Miss')+'</b></div>').join('')+readout,
   [['New trial',restart]],true)
 }
 $('#object').onclick=()=>decide(false)

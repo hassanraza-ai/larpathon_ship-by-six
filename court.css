@@ -159,3 +159,5 @@ pre div.fault{background:#9c344866;box-shadow:inset 3px 0 #ff6049}
 pre div.fault:before{color:#ff9086}
 @media(min-width:881px){.scene.shock .dialogue{animation:page .3s ease-out}}
 @media(max-width:880px){.scene{background:repeating-conic-gradient(from 27deg at 22% 60%,#a22b19 0deg 3deg,#962a18 3deg 8deg)}}
+details{margin-top:1em;border-top:2px dashed #cabfa5;padding-top:.85em;font-size:.89em}
+summary{font-weight:800;cursor:pointer}
