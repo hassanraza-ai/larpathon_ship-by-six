@@ -18,6 +18,11 @@ export function layout(){
   const left=Math.max(w-width,Math.min(0,w*.5-width*(w/height<1.3?.578:.5)))
   const top=compact?0:Math.min(0,Math.max(h-height, open-height*.74))
   Object.assign(art.style,{width:width+'px',height:height+'px',left:left+'px',top:top+'px'})
+  // Keep keyboard focus inside the visible crop on narrower tablets.
+  for(const button of art.querySelectorAll('.hotspot:not(#post)')){
+    const x=left+button.offsetLeft
+    button.inert=x+button.offsetWidth<24||x>w-24
+  }
 }
 new ResizeObserver(layout).observe(desk)
 new ResizeObserver(layout).observe(document.querySelector('#quest'))

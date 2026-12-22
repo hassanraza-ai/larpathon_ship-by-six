@@ -89,8 +89,8 @@ function show(name,body,center=false){
   modal.classList.toggle('center',center)
   modal.innerHTML=body
   if(!modal.open)modal.showModal()
-  if(focus)modal.querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})
   modal.scrollTop=0
+  if(focus)modal.querySelector('[data-do="'+focus+'"]')?.focus()
   if(name==='pause')setMode('pause')
 }
 function close(){

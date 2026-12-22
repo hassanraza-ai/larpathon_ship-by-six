@@ -53,3 +53,25 @@
  #post span{left:35%;max-width:152px;white-space:normal}
  .portrait #screen span{left:40%}
 }
+
+/* Keep the flight path and the runner's landing zone visible on short screens. */
+@media(max-height:620px) and (orientation:landscape){
+ #game:has(.sky-run,.br-game){padding-block:6px 10px}
+ #play:has(.sky-run,.br-game){padding-block:6px;--field-height:max(112px,100dvh - var(--top) - 146px)}
+ #play:has(.sky-run,.br-game) #arena{min-height:0}
+ #play:has(.sky-run,.br-game) #bar{margin-bottom:5px;padding-bottom:5px}
+ .sky-run .sky-field{width:min(100%,var(--field-height) * 2.1875);margin-inline:auto}
+ .sky-run .sky-field canvas{height:auto;aspect-ratio:420/192}
+ .sky-run .sky-data{margin:2px 0 6px;font-size:15px}
+ .sky-run p{margin-top:8px;font-size:13px}
+ .br-game .br-stage{width:min(100%,var(--field-height) * 2.4);margin-inline:auto}
+ .br-stage canvas{min-height:0;height:var(--field-height);max-height:292px}
+ .br-meter{margin:4px 0}
+ .br-cue{font-size:16px}
+ .br-guide{margin-top:7px;gap:4px;font-size:16px}
+ .br-guide>span{font-size:13px}
+}
+@media(min-width:460px) and (max-width:760px){
+ body:has(#desk:not(.portrait)) #arcade{display:grid}
+}
+#desk{overflow:clip}
