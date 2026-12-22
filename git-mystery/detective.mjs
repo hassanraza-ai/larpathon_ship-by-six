@@ -54,7 +54,7 @@ $('#hint').onclick=()=>{
  if($('#grid .suggest'))return;consulted++
  const n=halfway(s)
  $('#grid').children[n-1].classList.add('suggest')
- .children[n-1].scrollIntoView({block:'nearest'})
+ $('#grid').children[n-1].scrollIntoView({block:'nearest'})
  $('#tip').textContent='Try '+format(n)+'. Either answer leaves at most '+Math.ceil((s.high-s.low)/2)+' suspects. Each hint costs 15 points.'
  fx('click')
 }
