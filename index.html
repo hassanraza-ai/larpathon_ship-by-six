@@ -1,63 +1,77 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ship by Six • A little tug against the clock</title>
-<meta name="description" content="Three hours until the deadline. Tow the essentials, cut the extras, and ship by six in this bite-sized nautical arcade game.">
-<meta name="theme-color" content="#073853">
-<link rel="icon" href="assets/flag.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="preload" href="assets/bay.webp" as="image">
+<meta name="theme-color" content="#17151b">
+<meta name="description" content="Cross-examine a smug AI in a playable courtroom. Break its JavaScript with one test case or let correct code walk free.">
+<title>OBJECTION! — The AI Code Court</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/witness.webp" as="image">
+<link rel="stylesheet" href="court.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol viewBox="0 0 24 24" id="play"><path d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z" fill="currentColor" stroke="none"/></symbol>
-<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
-<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
-<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="5"/></symbol>
-<symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3.5"/><circle cx="6" cy="18" r="3.5"/><path d="M9 8 21 20M9 16 21 4"/></symbol>
-<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7 14 14 7 17 10 10Z"/></symbol>
-<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
-<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 0 3.5 7.7L24 9 18 15l1.5 8L12 19 4.5 23 6 15 0 9l8.5-1.3Z"/></symbol>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h5l5-5v16l-5-5H2z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M2 9h5l5-5v16l-5-5H2z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 22 2 12Q-2 5 5 2Q9 1 12 5Q15 1 19 2Q26 5 22 12Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4m-5-7C8 12 5 12 5 8a7 7 0 1114 0c0 4-3 4-4 7Z"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M15 5 4 16 3 21 8 20 21 7 17 3 15 5 19 9"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6 12-13"/></symbol>
+  <symbol id="gavel" viewBox="0 0 24 24"><path fill="currentColor" d="m7 8 6-6 8 8-6 6Z"/><path d="m3 20 9-9m-6-2 8-8m0 16 8-8M11 22h11" stroke-width="3"/></symbol>
 </svg>
-<main id="home">
+<header>
+  <h1>Objection<span>!</span></h1>
+  <div id="progress"><span id="caseNo">CASE 01 / 07</span><div id="track"></div></div>
   <div class="tools">
-    <button class="round sound" aria-label="Toggle sound"><svg><use href="#sound"/></svg></button>
-    <button class="round" id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
+    <div id="lives" aria-label="3 lives"></div>
+    <div id="score">0000 <small>PTS</small></div>
+    <button id="volume" aria-label="Toggle audio" title="Toggle audio"></button>
+    <button id="help" aria-label="How to play" title="How to play">?</button>
   </div>
-  <div class="titleblock">
-    <h1 aria-label="Ship by Six"><span class="ship">SHIP</span><span class="lower"><span class="by">BY</span> SIX</span></h1>
-    <div class="menu">
-      <button class="primary" id="start"><svg><use href="#play"/></svg>Set sail</button>
-      <button id="help">How to play</button>
+</header>
+<main>
+  <section class="scene" aria-label="The defendant">
+    <picture><img id="robot" src="assets/witness.webp" alt="A smug robot attorney with a monitor for a head, pointing across a courtroom."></picture>
+    <div class="dialogue">
+      <div class="speaker"><i></i> MODEL 404</div>
+      <p id="claim"></p>
     </div>
+  </section>
+  <div class="bench">
+    <article id="file">
+      <div class="row">
+        <span id="number"></span>
+        <button id="hint"><svg><use href="#bulb"/></svg>Hint</button>
+      </div>
+      <h2 id="title"></h2>
+      <p id="rule"></p>
+      <section id="snippet">
+        <div class="row"><b><svg><use href="#code"/></svg>Defendant's code</b><span>JS</span></div>
+        <pre id="codebox" tabindex="0"></pre>
+      </section>
+      <div id="play">
+        <div class="row challenge"><h3>Which input breaks it?</h3><button id="custom"><svg><use href="#pen"/></svg>Custom input</button></div>
+        <div id="choices"></div>
+        <div id="entry" hidden><input id="input" autocomplete="off" spellcheck="false" maxlength="90" aria-label="Custom JSON input"><small id="format"></small></div>
+        <div class="actions">
+          <button id="object" class="primary"><svg><use href="#gavel"/></svg>Objection!</button>
+          <button id="accept"><svg><use href="#check"/></svg>No bug</button>
+        </div>
+      </div>
+      <div id="ruling" role="status" hidden></div>
+    </article>
   </div>
 </main>
-<main id="game" hidden>
-  <div class="stage">
-    <header>
-      <div id="timebox"><span id="clock"></span><small>Due 6 PM</small></div>
-      <div id="tasks"></div>
-      <button class="round" id="stop" aria-label="Pause"><svg><use href="#pause"/></svg></button>
-    </header>
-    <div id="world">
-      <canvas id="sea" aria-label="Steer a tugboat with arrows, WASD, or drag toward a crate. Tow every gold star to port."></canvas>
-      <div id="tutorial"></div>
-    </div>
-    <footer>
-      <button id="mate" aria-pressed="true" aria-label="Toggle First Mate AI route"><svg><use href="#compass"/></svg><span>AI route</span></button>
-      <div id="advice" aria-live="polite"></div>
-      <button class="primary" id="cut"><svg><use href="#scissors"/></svg><span>Cut extra</span><kbd>Space</kbd></button>
-    </footer>
-  </div>
-</main>
-<dialog id="panel" aria-labelledby="headline">
+<div id="impact" hidden></div>
+<dialog aria-labelledby="heading">
   <button id="close" aria-label="Close">×</button>
-  <h2 id="headline"></h2>
-  <div id="details"></div>
-  <div id="actions"></div>
+  <h2 id="heading"></h2>
+  <div id="copy"></div>
+  <div id="buttons"></div>
 </dialog>
-<script type="module" src="game.mjs"></script>
-</body></html>
+<script type="module" src="court.mjs"></script>
+</body>
+</html>
