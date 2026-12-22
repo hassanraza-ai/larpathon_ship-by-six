@@ -4,7 +4,7 @@
 
 A coding agent can finish a patch in seconds. Checking it, coordinating the other agents, and getting back on task after a dozen pings still take time. Our team felt that pressure during this sprint, so we turned a release day into a game.
 
-Start at 9 AM. Click the monitor or **Start mission**. Open **Ship by 6 PM** to change the order. The clock advances when you finish an attempt or make a decision. Take breaks at the desk, ask Byte for a forecast, and get the release out by 6 PM. The first five missions unlock the final rollout. Finish a day to unlock the next one. The first two slots rotate across four schedules, and difficulty increases through day three. The gamepad opens all eight games for free practice.
+Start at 9 AM. Click the monitor or **Start mission**. Open **Ship by 6 PM** to change the order. The clock advances when you finish an attempt or make a decision. Take breaks at the desk, ask Byte for a forecast, and get the release out by 6 PM. The first five missions unlock the final rollout. Finish a day to unlock the next one. The first two slots rotate across four schedules, and difficulty increases through day three. The gamepad opens all eight games for free practice. Download a scorecard from your release report to compare runs.
 
 ## Eight ways to get derailed
 

@@ -1,3 +1,4 @@
+import {saveCard} from './card.mjs'
 import {icon} from './icons.mjs'
 import {layout,light,pet} from './room.mjs'
 import {sound,setMode,setMusic,setSound} from './audio.mjs'
@@ -238,7 +239,8 @@ function report(){
     '<p>Best release · '+best+' XP</p>'+timeline()+
     (win?'<small>'+(s.day<3?'Next release day brings harder puzzles and faster alerts.':'Keep playing new shifts at maximum difficulty.')+'</small>':'')+
     '<div class="actions">'+(win?act('new','Next day '+icon('arrow')):'')+act('again','Replay day',win?'secondary':'primary')+'</div>'+
-    (win?'':'<div class="actions">'+act('pace','Pace · '+(relaxed?'Relaxed':'Standard'),'secondary')+'</div>'),true)
+    '<div class="actions">'+(win?'':act('pace','Pace · '+(relaxed?'Relaxed':'Standard'),'secondary'))+
+    act('card','Save scorecard','secondary')+'</div>',true)
   if(win)celebrate()
 }
 function begin(day,freshSeed){
@@ -295,6 +297,7 @@ function action(id){
     case 'pace':relaxed=!relaxed;save();return view==='report'?report():pause()
     case 'music':music=!music;audio();save();return pause()
     case 'exit':stop();if(practice){practice=null;close();return arcade()}return advance()
+    case 'card':return saveCard(s).catch(()=>{modal.querySelector('[data-do="card"]').textContent='Download unavailable'})
     case 'new':return begin(s.day+1,seed())
     case 'again':return begin(s.day,s.seed)
     case 'reset':return show('reset',heading('Day '+pad(s.day),'Restart this day?','menu')+
