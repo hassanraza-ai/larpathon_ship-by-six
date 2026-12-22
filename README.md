@@ -1,5 +1,2 @@
-# Ship by Six
-
-A tugboat arcade game about the last three hours before a deadline. Tow the essentials, decide which extra features are worth their weight, and reach port before 6 PM.
-
-Built from a blank repository for Larpathon on December 22, 2026. Title illustration and island sprites generated with OpenAI image generation. Lilita One and Nunito are distributed under the SIL Open Font License, included in assets.
+# Ping Flood
+Standalone Larpathon experiment. Open index.html and keep focus until the build completes. Every reply feeds more interruptions. Mute entire channels for ten seconds and decide whether to leave low-priority messages alone. The notification director uses weighted sampling to revisit channels you engage with. No model or API. Fonts in assets under OFL.

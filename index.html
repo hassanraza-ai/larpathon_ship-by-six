@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ping Flood</title>
+<style>
+@font-face{font-family:N;src:url(assets/nunito-latin-wght-normal.woff2);font-weight:200 1000}
+*{box-sizing:border-box}body{background:linear-gradient(135deg,#b49cfa,#fdabb9 68%,#ffdf92);color:#221739;margin:0;overflow:hidden;font:800 16px N,sans-serif;user-select:none}
+main{height:100dvh;display:grid;align-content:center;justify-items:center;background:radial-gradient(#fff7 1px,transparent 1.5px) 0 0/17px 17px}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;z-index:3;background:#211834;color:white;padding:0 3%;height:56px}
+header{top:0}footer{bottom:0;justify-content:center;gap:10px;height:78px;flex-wrap:wrap}
+button{background:#fff;border:2px solid #221739;border-radius:8px;color:#221739;font:900 15px N,sans-serif;cursor:pointer;padding:7px 12px;box-shadow:0 3px #221739;touch-action:none}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(2px);box-shadow:none}
+article,section{background:#fffbf4;border:3px solid;border-radius:14px;box-shadow:5px 6px #221739;overflow:hidden}
+article{width:min(90vw,472px);text-align:center}h1{font-size:clamp(44px,8vw,76px);letter-spacing:-.078em;margin:0;line-height:1}h2{font-size:14px;padding:10px;margin:0;border-bottom:2px solid;text-align:left;background:#b8efff;display:flex;justify-content:space-between}
+p{padding:0 24px;line-height:1.5}#copy{padding:24px 0 10px}#start{font-size:20px;padding:10px 30px;margin-bottom:22px}
+strong{color:#9affa7}#work,#start,.mute{background:#a3ffab}#work{font-size:19px;padding:10px 20px;border-color:white;box-shadow:none}#work.on{background:#fff482;transform:translateY(2px)}
+section{position:absolute;width:min(258px,78vw);animation:pop .18s ease-out}section p{margin:12px 0;padding:0 12px}section div{display:flex;gap:10px;padding:0 12px 14px}
+@keyframes pop{from{transform:scale(.65) rotate(-6deg)}}
+progress{width:80%;height:26px;accent-color:#58ac74}#tray{position:fixed;inset:61px 10px 90px;pointer-events:none}#tray section{pointer-events:auto}
+@media(max-width:520px){body{font-size:14px}footer span{display:none}#work{font-size:17px}}
+</style>
+<main>
+<header><b>✳ Ping OS</b><strong id="pct">0% built</strong><span id="time">30s</span></header>
+<article><h2>● ● ● <span>project_final_FINAL.js</span></h2>
+<div id="copy"></div><button id="start">Start shift</button></article>
+<div id="tray"></div>
+<footer><button id="work">Hold to build <span> · Space</span></button><span id="speed"></span></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const channels=[['Group chat','#ffb5de','Who wants pizza?','You got 17 reactions!'],['Clips','#ffd076','One more tiny video?','Watch part two?'],['Friends','#b6b0ff','Playing tonight?','Are you there?'],['Deals','#7be4ff','Your coupon expires!','Last chance, really.']]
+let t,work,playing=false,hold=false,posts,muted,weights,next,last,replies,mutes
+const intro='<h1>Ping Flood</h1><p>I open one message and lose half an hour. Can you finish my build in 30 seconds?</p><p><b>Hold Space or the green bar.</b> Each ping slows you down. Reply and more show up. Mute a channel for ten seconds of peace.</p>'
+$('#copy').innerHTML=intro
+function spawn(){
+ const eligible=channels.map((_,i)=>i).filter(i=>muted[i]<=t)
+ if(!eligible.length||posts.length>=10)return
+ let n=Math.random()*eligible.reduce((a,i)=>a+weights[i],0)
+ const i=eligible.find(j=>(n-=weights[j])<=0)??eligible[0]
+ const [name,col,a,b]=channels[i],el=document.createElement('section')
+ el.innerHTML='<h2 style="background:'+col+'">'+name+'<span>now</span></h2><p>'+(Math.random()<.5?a:b)+'</p><div><button>Reply</button><button class="mute">Mute 10s</button></div>'
+ $('#tray').append(el)
+ el.style.left=Math.random()*Math.max(0,$('#tray').clientWidth-el.offsetWidth)+'px'
+ el.style.top=Math.random()*Math.max(0,$('#tray').clientHeight-el.offsetHeight)+'px'
+ const post={i,el};posts.push(post)
+ el.querySelector('button').onclick=()=>{el.remove();posts=posts.filter(p=>p!==post);weights[i]+=2;replies++;spawn();spawn()}
+ el.querySelector('.mute').onclick=()=>{muted[i]=t+10;mutes++;posts=posts.filter(p=>{if(p.i===i)p.el.remove();return p.i!==i})}
+}
+function start(){
+ posts=[];muted=channels.map(()=>0);weights=channels.map(()=>1);playing=true;hold=false
+ work=t=replies=mutes=0;next=1.5;last=performance.now();$('#start').hidden=true
+ $('#copy').innerHTML='<h1 id="title">Focus.</h1><p>Hold to build. Mute the noisy channels.</p><progress max="100" value="0"></progress><p id="state"></p>'
+ requestAnimationFrame(frame)
+}
+function frame(now){
+ const dt=Math.min((now-last)/1000,.2);last=now;t+=dt
+ if(t>next){spawn();next=t+Math.max(.65,2.15-t*.063)}
+ const rate=Math.pow(.62,posts.length)
+ if(hold)work=Math.min(100,work+dt*6.3*rate)
+ $('#work').classList.toggle('on',hold)
+ $('#title').textContent=hold?'Building…':'Focus.'
+ $('#pct').textContent=Math.floor(work)+'% built'
+ $('progress').value=work
+ $('#time').textContent=Math.max(0,Math.ceil(30-t))+'s'
+ $('#state').textContent=muted.filter(v=>v>t).length+' channels muted'
+ $('#speed').textContent=Math.round(rate*100)+'% speed'
+ if(t<30&&work<100)return requestAnimationFrame(frame)
+ playing=false;$('#tray').replaceChildren();$('#start').hidden=false;$('#start').textContent='Play again'
+ $('#work').classList.remove('on');$('#speed').textContent=''
+ $('#copy').innerHTML='<h1>'+(work>=100?'You shipped!':'Time’s up.')+'</h1><p>'+Math.floor(work)+'% built · '+mutes+' mutes · '+replies+' replies</p><p>'+(work>=100?'Protect a block of time before you open the chat.':'A reply invites two more pings. Mute the whole thread instead.')+'</p>'
+}
+$('#start').onclick=start
+$('#work').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);hold=true}
+window.onpointerup=window.onpointercancel=window.onblur=()=>hold=false
+window.onkeydown=e=>{if(playing&&e.code==='Space'){e.preventDefault();hold=true}}
+window.onkeyup=e=>{if(e.code==='Space')hold=false}
+</script></html>
