@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {fits, scopePlan, stormPlan, stormStars} from './focus.mjs'
+import {fits, scopePlan, stormPlan, stormStars, strike} from './focus.mjs'
 
 test('Every Ping Storm opens with an actionable alert, includes distractions, and never stacks cards in a lane', () => {
   for (let level = 1; level <= 3; level++) for (let seed = 0; seed < 150; seed++) {
@@ -66,5 +66,21 @@ test('Scope Creep requires cuts and has a reachable three-star plan for every me
       assert.equal(plan.max,bestOnBoard(plan))
     }
     assert.equal(layouts.size,36)
+  }
+})
+
+test('Four consecutive fixes grant one shield. It absorbs one mistake and can recharge',()=>{
+  let combo = {streak:0,shield:false}
+  const act = good => combo = strike(combo.streak,combo.shield,good)
+  for (let n=0;n<3;n++) assert.equal(act(true).shield,false)
+  assert.equal(act(false).damage,1)
+  for(let i=0;i<2;i++) {
+    for(let n=1;n<=8;n++) {
+      const after=act(true)
+      assert.equal(after.shield,n>=4)
+      assert.equal(after.damage,0)
+    }
+    assert.deepEqual(act(false),{streak:0,shield:false,damage:0})
+    assert.equal(act(false).damage,1)
   }
 })

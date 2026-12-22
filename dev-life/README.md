@@ -4,9 +4,9 @@
 
 A coding agent can finish a patch in seconds. Checking it, coordinating the other agents, and getting back on task after a dozen pings still take time. Our team felt that pressure during this sprint, so we turned a release day into a game.
 
-Start at 9 AM. Click the monitor or **Start mission**. Open **Ship by 6 PM** to change the order. The clock advances when you finish an attempt or make a decision. Take breaks at the desk, ask Byte for a forecast, and get the release out by 6 PM. The first five missions unlock the final rollout. Finish a day to unlock the next one. The first two slots rotate across four schedules, and difficulty increases through day three. The gamepad opens all eight games for free practice. Download a scorecard from your release report to compare runs.
+You’re building Sky Courier, a delivery game. Start at 9 AM. Click the monitor or **Start mission**. Open **Sky Courier · 6 PM** to change the order. The clock advances when you finish an attempt or make a decision. Take breaks at the desk, ask Byte for a forecast, and get the release out by 6 PM. The first five missions unlock the final rollout. Finish a day to unlock the next one. The first two slots rotate across four schedules, and difficulty increases through day three. The gamepad opens all twelve games for free practice. Download a scorecard from your release report to compare runs.
 
-## Eight ways to get derailed
+## Eight missions across four schedules
 
 | Mission | How to play | Stars |
 |---|---|---|
@@ -19,17 +19,29 @@ Start at 9 AM. Click the monitor or **Start mission**. Open **Ship by 6 PM** to 
 | Tab Overload | Memorize the original tabs. Close only the newcomers after the shuffle. | One per clean round. |
 | Dependency Hell | Rotate wires to power every package. | 3 within budget, 2 up to eight moves over, 1 for any solve. |
 
-Use touch or mouse throughout. Press **P** or **Esc** to pause and **M** for sound. Relaxed pace adds time or assistance in selected games. Progress, settings and records stay in this browser. The game saves between missions and decisions. Refreshing during a mini-game returns to the desk.
+## Side gigs and Sky Courier
+
+You can try one side gig per day. Each completed attempt costs 10 work minutes, even if you fail. Earn at least one star to get the reward. Gigs leave your streak and six required missions unchanged. Practice in Arcade is free.
+
+| Gig | Controls | Reward |
+|---|---|---|
+| Build Runner | Tap or press Space or ↑ to jump broken tests and collect checks. | 150 XP |
+| Memory Leak | Tap groups of two or more connected blocks. Keep live apps running. | 30 XP and up to 30 energy |
+| Traffic Spike | Tap a server or press 1–3 to route packets while hot servers cool down. | 60 XP and removal of one existing debt point |
+
+After a successful release, choose **Play Sky Courier** on your report. Hold the screen, Space or ↑ to climb and release to descend. Fly through the mail and avoid storms. Collect 4, 8 or 11 letters for one, two or three stars. Return to the report to download your scorecard or start another day. Click the drone outside your window for a free playtest during a shift.
+
+Use touch or mouse throughout. Press **P** or **Esc** to pause and **M** for sound. Relaxed pace adds time or assistance in selected games. Progress, settings and records stay in this browser. The game saves between missions and decisions. Refreshing restores the last settled result.
 
 ## What carries over
 
-Each star gives 100 XP. Consecutive perfect clears add 25 XP per previous perfect, up to 100 extra. Three, two and one star cost 60, 70 and 80 in-game minutes respectively. A failed attempt costs 20 minutes and 6 energy. Success costs 16 energy, or 20 for deployment. Starting below 20 adds 20 minutes. A one-star clear before deployment leaves a point of technical debt. Each outstanding point adds 20 minutes at release. Incidents display their costs before you choose. Shipping on time adds twice the minutes left plus remaining energy.
+Each required mission star gives 100 XP. Consecutive perfect clears add 25 XP per previous perfect, up to 100 extra. Three, two and one star cost 60, 70 and 80 in-game minutes respectively. A failed attempt costs 20 minutes and 6 energy. Success costs 16 energy, or 20 for deployment. Starting below 20 adds 20 minutes. A one-star clear before deployment leaves a point of technical debt. Each outstanding point adds 20 minutes at release. Incidents display their costs before you choose. Shipping on time adds twice the minutes left plus remaining energy.
 
 ## Byte, the local planner
 
 Choose **Ask Byte to forecast** during an interruption. Byte updates a four-outcome model for each mission from your shift results. It starts with Dirichlet weights of 1, 2, 4 and 3 for zero through three stars. It samples 384 possible shifts per choice using paired random draws, then recommends the option with the higher estimated chance of shipping. Rounded ties favor higher expected XP with late runs scored as zero for this comparison.
 
-Forecasts assume the default order, no optional breaks, 20 minutes per future decision and up to five attempts per remaining game. They are estimates. The simulated coworkers have scripted dialogue. There is no hosted model, API key, runtime model fee or evaluation of player-supplied code.
+Forecasts assume the default order, no future breaks or side gigs, 20 minutes per future decision and up to five attempts per remaining game. They are estimates. The simulated coworkers have scripted dialogue. There is no hosted model, API key, runtime model fee or evaluation of player-supplied code.
 
 ## Run and verify
 

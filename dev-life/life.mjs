@@ -1,8 +1,8 @@
 import {saveCard} from './card.mjs'
 import {icon} from './icons.mjs'
-import {layout,light,pet} from './room.mjs'
+import {layout,light,pet,water,drink,radio} from './room.mjs'
 import {sound,setMode,setMusic,setSound} from './audio.mjs'
-import {roster,catalog,deadline,pad,time,shift,count,ended,shipped,ready,extra,energyCost,bonus,score,rests,settle,decide,rest,forecast} from './shift.mjs'
+import {roster,catalog,deadline,pad,time,shift,count,ended,shipped,ready,extra,energyCost,bonus,score,rests,settle,decide,rest,forecast,gigs,takeGig} from './shift.mjs'
 import {focus,scope} from './focus.mjs'
 import {merge,deploy} from './merge.mjs'
 import {review,debug} from './review.mjs'
@@ -10,7 +10,12 @@ import {review,debug} from './review.mjs'
 import {tabs} from './tabs.mjs'
 import {deps} from './deps.mjs'
 
-const games={focus,scope,merge,review,debug,deploy,tabs,deps}
+import {build} from './build.mjs'
+import {memory} from './memory.mjs'
+import {traffic} from './traffic.mjs'
+import {courier} from './courier.mjs'
+
+const games={focus,scope,merge,review,debug,deploy,tabs,deps,build,memory,traffic,courier}
 const $=q=>document.querySelector(q)
 const modal=$('#modal'),arena=$('#arena'),game=$('#game')
 const key='dev-life-save-v1'
@@ -19,6 +24,7 @@ let saved={}
 try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
 let {state:s=shift(seed()),history={},muted=false,music=true,relaxed=false,best=0,selected='focus'}=saved
 let session=null, view='', toastTimer, practice=null, arcadeLevel=1
+let gig=null, playtest=false
 let records=saved.records||{}
 let tasks=roster(s)
 if(!tasks.some(t=>t.id===selected))selected=tasks[0].id
@@ -48,6 +54,8 @@ function notify(text){
 function audio(){
   setSound(!muted)
   setMusic(music&&!muted)
+  radio(music&&!muted)
+  $('#radio').setAttribute('aria-pressed',String(music&&!muted))
   $('#sound').innerHTML=icon(muted?'muted':'sound')
   $('#sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')
 }
@@ -70,7 +78,8 @@ function render(){
     '<div class="brief">'+act('board',icon('list')+' Mission '+pad(t.index+1)+' / 06','label')+
     '<h2>'+t.name+'</h2><p>'+t.hook+'</p></div><div class="launch">'+
     act('play',icon('play')+' Start mission','primary','title="Start mission (Enter)"')+cost(t.id)+'</div>'
-  light(s.elapsed)
+  $('#gigs').classList.toggle('spent',!!s.gig)
+  light(s.elapsed,s.day,count(s),s.energy,0,'auto',s.day-1+Number(shipped(s)))
   layout()
   save()
 }
@@ -87,7 +96,9 @@ function show(name,body,center=false){
 function close(){
   view=''
   modal.close()
-  setMode(session?((practice||selected)==='deploy'?'boss':'play'):'desk')
+  // Returning from the pause button should hand Space back to the playfield.
+  if(session)focusField()
+  setMode(session?((practice||gig||selected)==='deploy'?'boss':'play'):'desk')
 }
 function advance(){
   close()
@@ -98,11 +109,24 @@ function advance(){
 }
 function board(){
   show('board',heading('Day '+pad(s.day)+' · '+count(s)+'/6 cleared','Mission log')+
-    '<p>Clear five missions in any order, then deploy by 6 PM. Earn at least one star in each.</p>'+
+    '<p>Build Sky Courier. Clear five missions in any order, then launch by 6 PM. Earn at least one star in each.</p>'+
     tasks.map(t=>act('choose-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+
       (s.done[t.id]?stars(s.done[t.id]):ready(s,t.id)?icon('arrow'):icon('lock')),
       'mission',(ready(s,t.id)?'':'disabled ')+(selected===t.id?'aria-current="true"':''))).join('')+
-    '<div class="actions">'+act('break','Breaks','secondary')+act('arcade','Arcade','secondary')+act('help','Help','secondary')+'</div>')
+    '<div class="actions">'+act('gigs','Side gigs','secondary')+act('break','Breaks','secondary')+act('arcade','Arcade','secondary')+act('help','Help','secondary')+'</div>')
+}
+function sideJobs(){
+  const spent=s.gig
+  show('gigs',heading('Optional · one per day','Side gigs')+
+    (spent?'<p>'+gigs[spent.id].text+' · '+(spent.rating?'Cleared':'Missed')+'. Your next gig unlocks tomorrow.</p>':
+    '<p>Earn one star to collect the reward. Even a miss costs 10 minutes and uses today’s gig. Your six missions stay the same.</p>'+
+    (s.elapsed+10>=deadline?'<strong class="last-call">Taking a gig now will miss the launch deadline.</strong>':'')+
+    '<div class="gig-list">'+Object.entries(gigs).map(([id,job])=>{
+      const task=catalog.find(t=>t.id===id)
+      const cap=id==='traffic'&&!s.debt?'No debt to clear':id==='memory'&&s.energy===100?'Energy full':''
+      return act('gig-'+id,'<b>'+icon(id)+job.text+'</b><span>'+task.hook+'</span><span>'+rates(job)+(cap?'<span>'+cap+'</span>':'')+'</span>','choice')
+    }).join('')+'</div>')+
+    '<div class="actions">'+act('close','Back to desk','secondary')+act('arcade','Free practice','secondary')+'</div>')
 }
 function breaks(first){
   const order=['coffee','cat','refactor']
@@ -120,14 +144,14 @@ function pause(){
   show('pause',heading('Day '+pad(s.day)+' · '+time(s.elapsed),session?'Paused':'Game menu')+
     toggle('sound','Sound',muted?'Off':'On')+toggle('music','Music',music?(muted?'Muted':'On'):'Off')+
     toggle('pace','Pace'+(session?' · next mission':''),relaxed?'Relaxed':'Standard')+
-    '<small>Relaxed adds time to fast missions and hints to Bug Hunt. Your day saves after each mission or decision.</small>'+
+    '<small>Relaxed adds time to fast missions and hints to Bug Hunt. Your day saves after each mission, gig or decision.</small>'+
     '<div class="actions">'+act('close',icon('play')+' Resume')+act('help','How to play','secondary')+'</div>'+
-    '<div class="actions">'+(session?act('exit','Leave mission','secondary'):act('reset','Restart day','secondary'))+'</div>')
+    '<div class="actions">'+(session?act('exit',gig?'Leave gig · no cost':playtest?(ended(s)?'Back to report':'Back to desk'):practice?'Back to Arcade':'Leave mission','secondary'):act('reset','Restart day','secondary'))+'</div>')
 }
 function help(){
   const returnTo=view==='pause'?'menu':'board'
   show('help',heading('Field guide','Ship by 6 PM',returnTo)+
-   '<p>It’s release day. Clear six mini-games before the clock hits 6 PM. Click the mission counter to pick your order. Only actions spend work time.</p>'+
+   '<p>You’re launching Sky Courier. Playtest with the drone or fly it after release. Clear six mini-games before the clock hits 6 PM. Click the mission counter to pick your order. Only actions spend work time.</p>'+
    '<small><b>Play.</b> Follow each game’s prompts. Only the in-game clock advances. A three-star clear takes 60 minutes, two takes 70, one takes 80. No stars costs 20 minutes and you retry.</small>'+
    '<small><b>Pace yourself.</b> Click your energy bar, coffee or cat for a break. Starting below 20 energy costs 20 minutes. Each one-star clear before deployment leaves one debt, adding 20 minutes to the release.</small>'+
    '<small><b>Score.</b> Each star adds 100 XP. Chain perfect missions for up to 100 extra per clear. On-time releases add twice the minutes left plus remaining energy.</small>'+
@@ -140,8 +164,11 @@ function arcade(){
     act('level','Difficulty <b>'+['Rookie','Pro','Expert'][arcadeLevel-1]+' '+icon('arrow')+'</b>','toggle')+
     '<div class="arcade-list">'+catalog.map(t=>act('practice-'+t.id,icon(t.id)+'<span>'+t.name+'</span>'+stars(records[t.id+arcadeLevel]||0),'mission')).join('')+'</div>')
 }
+function focusField(){
+  arena.querySelector('.sky-field,.br-stage')?.focus({preventScroll:true})
+}
 function play(id=selected){
-  if(session||(!practice&&!ready(s,id)))return
+  if(session||(!practice&&!gig&&!ready(s,id)))return
   const task=catalog.find(t=>t.id===id),controller=new AbortController()
   session=controller
   setMode(id==='deploy'?'boss':'play')
@@ -151,20 +178,30 @@ function play(id=selected){
   $('#arcade').disabled=true
   game.hidden=false
   game.scrollTop=0
-  $('#bar').innerHTML=icon(id)+'<h2>'+task.name+'</h2>'+(practice?'<span class="label">Arcade</span>':cost(id))+square('menu','close','Pause or leave mission')
-  const challengeSeed=practice?seed():(s.seed+current().index*982451653+s.log.length*65537)>>>0
+  $('#bar').innerHTML=icon(id)+'<h2>'+task.name+'</h2>'+(gig?'<span class="label">Gig · 10 min</span>':practice?'<span class="label">'+(playtest?'Free flight':'Arcade')+'</span>':cost(id))+square('menu','close','Pause or leave mission')
+  const challengeSeed=practice?seed():(s.seed+(task.index??catalog.indexOf(task))*982451653+s.log.length*65537)>>>0
   games[id]({root:arena,level:practice?arcadeLevel:Math.min(3,s.day),seed:challengeSeed,signal:controller.signal,sound,relaxed,
     paused:()=>modal.open||document.hidden||controller.signal.aborted,
     finish({stars:rating,summary}){
       if(session!==controller)return
       stop()
+      if(gig){
+        gig=null
+        const change=takeGig(s,id,rating)
+        render()
+        sound(rating?'win':'bad')
+        return show('result','<div class="label">Side gig · '+task.name+'</div>'+stars(rating)+
+          '<h2 id="heading">'+(rating?'Gig complete!':'Gig missed')+'</h2><p>'+summary+'</p>'+
+          '<div class="rates">'+rates(change,true)+'</div><small>Today’s gig is used.</small>'+
+          '<div class="actions">'+act('next',ended(s)?'View report':'Back to desk')+'</div>',true)
+      }
       if(practice){
         records[id+arcadeLevel]=Math.max(rating,records[id+arcadeLevel]||0)
         save()
         sound(rating?'win':'bad')
-        return show('practiceResult','<div class="label">Arcade · '+task.name+'</div>'+stars(rating)+
+        return show('practiceResult','<div class="label">'+(playtest?'Free flight':'Arcade')+' · '+task.name+'</div>'+stars(rating)+
           '<h2 id="heading">'+['Try again','Cleared','Nice work!','Perfect!'][rating]+'</h2><p>'+summary+'</p>'+
-          '<div class="actions">'+act('replay','Play again')+act('arcade','Arcade','secondary')+act('next','Desk','secondary')+'</div>',true)
+          '<div class="actions">'+act('replay','Play again')+(playtest?'':act('arcade','Arcade','secondary'))+act('next',ended(s)?'Release report':'Desk','secondary')+'</div>',true)
       }
       const before=s.energy
       const change=settle(s,id,rating)
@@ -180,6 +217,7 @@ function play(id=selected){
         '<div class="actions">'+(!rating&&!ended(s)?act('retry','Retry')+act('next','Back to desk','secondary'):act('next',ended(s)?'View report':'Continue '+icon('arrow')))+'</div>',true)
     }
   })
+  focusField()
 }
 function stop(){
   session?.abort()
@@ -199,7 +237,7 @@ function dilemma(coach=false){
     '<p>'+e.story+'</p>'+e.options.map((o,i)=>act('decide-'+i,'<b>'+o.text+'</b><span>'+rates(o)+'</span>'+
      (coach?'<strong>'+(i===pick?'Byte’s pick · ':'')+analysis[i].chance+'% on time · Median '+time(analysis[i].eta)+'</strong>':''),'choice')).join('')+
     '<small>Each debt adds 20 min at deploy. Starting a mission below 20 energy adds 20 min.</small>'+
-    (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks and the default order. Ties favor higher on-time XP.</small>':
+    (coach?'<small>Byte simulates 384 shifts per choice from your mission results and starter estimates. It assumes 20 min per future decision, no breaks or gigs and the default order. Ties favor higher on-time XP.</small>':
     '<div class="actions">'+act('coach',icon('review')+' Ask Byte to forecast','secondary')+'</div>'))
 }
 function celebrate(){
@@ -214,7 +252,7 @@ function celebrate(){
     const drift=160*(Math.random()-.5)
     bit.animate([{transform:'translate(0,0)'},{transform:'translate('+drift+'px,105vh) rotate(640deg)',opacity:0.5}],{
       duration:1150+Math.random()*1300,delay:Math.random()*360
-    }).finished.then(()=>bit.remove())
+    }).finished.then(()=>bit.remove(),()=>bit.remove())
   }
 }
 function timeline(){
@@ -231,11 +269,12 @@ function report(){
   save()
   sound(win?'ship':'bad')
   const lost=s.log.filter(x=>x.stars===0).length*20
-  const detail=win?'You shipped with '+(deadline-s.elapsed)+' min left. Time and energy earned you '+bonus(s)+' bonus XP.':
+  const detail=win?'Sky Courier is live! You shipped with '+(deadline-s.elapsed)+' min left. Time and energy earned you '+bonus(s)+' bonus XP.':
     'The release missed 6 PM. '+(lost?'Retries cost '+lost+' minutes. Try relaxed pace for more breathing room.':s.debt?'Your release carried '+s.debt*20+' min of debt. Try clearing debt before you deploy.':'Try a shorter meeting or protect energy for the final push.')
   show('report','<div class="badge">'+icon(win?'deploy':'clock')+'</div><div class="label">Day '+pad(s.day)+' · '+time(s.elapsed)+'</div>'+
     '<h2 id="heading">'+(win?'Release shipped!':'Deadline missed')+'</h2><p>'+detail+'</p>'+
     '<div class="stats"><span><b>'+count(s)+'/6</b>MISSIONS</span><span><b>'+Object.values(s.done).reduce((a,b)=>a+b,0)+'/18</b>STARS</span><span><b>'+score(s)+'</b>XP</span></div>'+
+    (win?act('drone',icon('courier')+' Play Sky Courier','primary launch-game'):'')+
     '<p>Best release · '+best+' XP</p>'+timeline()+
     (win?'<small>'+(s.day<3?'Next release day brings harder puzzles and faster alerts.':'Keep playing new shifts at maximum difficulty.')+'</small>':'')+
     '<div class="actions">'+(win?act('new','Next day '+icon('arrow')):'')+act('again','Replay day',win?'secondary':'primary')+'</div>'+
@@ -249,7 +288,14 @@ function begin(day,freshSeed){
   selected=tasks[0].id
   advance()
 }
+function leaveFreePlay(toArcade){
+  practice=null
+  playtest=false
+  if(toArcade&&!ended(s))return arcade()
+  return advance()
+}
 function action(id){
+  if(session&&!['sound','menu','close','help','music','pace','exit'].includes(id))return
   if(id==='sound'){
     muted=!muted
     audio()
@@ -259,6 +305,13 @@ function action(id){
     return
   }
   sound(id==='play'?'open':'tap')
+  if(id.startsWith('gig-')){
+    const job=id.slice(4)
+    if(view!=='gigs'||s.gig||ended(s)||s.pending||!Object.hasOwn(gigs,job))return
+    gig=job
+    close()
+    return play(gig)
+  }
   if(id.startsWith('practice-')){
     practice=id.slice(9)
     close()
@@ -276,6 +329,7 @@ function action(id){
     const key=id.slice(4),before=s.energy
     if(rest(s,key)){
       if(key==='cat')pet()
+      if(key==='coffee')drink()
       sound(key==='refactor'?'good':key)
       notify(key==='refactor'?'One debt cleared!':'+'+(s.energy-before)+' energy')
     }
@@ -287,16 +341,40 @@ function action(id){
     case 'help':return help()
     case 'board':return board()
     case 'play':return play()
-    case 'arcade':practice=null;return arcade()
+    case 'gigs':return sideJobs()
+    case 'water':water();sound('good');return notify('Watered! A little greener already.')
+    case 'radio':
+      music=muted||!music
+      muted=false
+      audio()
+      save()
+      return notify(music?'Music on':'Music off')
+    case 'drone':
+      playtest=true
+      practice='courier'
+      close()
+      return play(practice)
+    case 'arcade':return leaveFreePlay(true)
     case 'level':arcadeLevel=arcadeLevel%3+1;return arcade()
     case 'replay':close();return play(practice)
-    case 'coffee':case 'cat':case 'break':return breaks(id)
+    case 'cat':
+      if(s.energy===100||s.used.includes('cat')){
+        pet()
+        sound('cat')
+        return notify('Pixel purrs. No time spent.')
+      }
+      return breaks(id)
+    case 'coffee':case 'break':return breaks(id)
     case 'coach':return dilemma(true)
     case 'retry':close();return play()
-    case 'next':practice=null;return advance()
+    case 'next':return leaveFreePlay(false)
     case 'pace':relaxed=!relaxed;save();return view==='report'?report():pause()
     case 'music':music=!music;audio();save();return pause()
-    case 'exit':stop();if(practice){practice=null;close();return arcade()}return advance()
+    case 'exit':
+      stop()
+      close()
+      if(gig){gig=null;return sideJobs()}
+      return leaveFreePlay(practice&&!playtest)
     case 'card':return saveCard(s).catch(()=>{modal.querySelector('[data-do="card"]').textContent='Download unavailable'})
     case 'new':return begin(s.day+1,seed())
     case 'again':return begin(s.day,s.seed)
@@ -310,10 +388,10 @@ document.addEventListener('click',e=>{
 })
 function escape(){
   if(!view)return pause()
-  if(['pause','board','break','arcade'].includes(view))return close()
+  if(['pause','board','break','arcade','gigs'].includes(view))return close()
   if(view==='reset')return pause()
   if(view==='help')return action(modal.querySelector('.square').dataset.do)
-  if(view==='practiceResult'){practice=null;return arcade()}
+  if(view==='practiceResult')return leaveFreePlay(!playtest)
   if(view==='result')return advance()
 }
 modal.addEventListener('cancel',e=>e.preventDefault())

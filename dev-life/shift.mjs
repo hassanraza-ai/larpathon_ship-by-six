@@ -1,15 +1,19 @@
 // A shift is measured in work minutes. Reading, thinking, and pausing are free.
 export const tasks = [
-  ['focus', 'Ping Storm', 'Catch urgent messages. Let the noise pass.', 'Protect your focus by batching the chatter.'],
+  ['focus', 'Ping Storm', 'Catch Sky Courier launch blockers. Let the noise pass.', 'Protect your focus by batching the chatter.'],
   ['scope', 'Scope Creep', 'Fit the essentials into your calendar. Cut what won’t fit.', 'Reserve the essentials before taking on extras.'],
   ['merge', 'Merge Panic', 'Four agents, four files. Keep their edits from colliding.', 'Give each agent a separate file to own.'],
   ['review', 'Trust Issues', 'Your AI says it works. Find the test that proves it wrong.', 'Try an edge case before trusting a confident answer.'],
-  ['debug', 'Bug Hunt', 'A change broke the app. Track down the first bad commit.', 'Test halfway between a good and a bad build.'],
-  ['deploy', 'Friday Deploy', 'Ship to every region. Roll back when errors spike.', 'Roll out in stages to limit the cost of a bad release.']
+  ['debug', 'Bug Hunt', 'Sky Courier broke. Track down the first bad commit.', 'Test halfway between a good and a bad build.'],
+  ['deploy', 'Friday Deploy', 'Launch Sky Courier in all three regions. Roll back spikes.', 'Roll out in stages to limit the cost of a bad release.']
 ].map(([id,name,hook,lesson],index)=>({id,name,hook,lesson,index}))
 export const catalog = [...tasks,
   {id:'tabs',index:0,name:'Tab Overload',hook:'Remember your working tabs. Close the distractions.',lesson:'Save your context before switching tasks.'},
-  {id:'deps',index:1,name:'Dependency Hell',hook:'Turn the wires to power every package.',lesson:'Trace each dependency back to the source.'}
+  {id:'deps',index:1,name:'Dependency Hell',hook:'Turn the wires to power every package.',lesson:'Trace each dependency back to the source.'},
+  {id:'build',name:'Build Runner',hook:'Jump broken tests and collect passing checks.',lesson:'Failing early saves time on every build.'},
+  {id:'memory',name:'Memory Leak',hook:'Reclaim memory without closing live apps.',lesson:'Release resources when you’re done with them.'},
+  {id:'traffic',name:'Traffic Spike',hook:'Balance player traffic across three servers.',lesson:'Spread the load and let hot servers cool.'},
+  {id:'courier',name:'Sky Courier',hook:'Fly your drone through the city and deliver the mail.',lesson:'Hold to rise. Release to descend.'}
 ]
 // Two rotating slots change the shift without changing the six-mission budget.
 export function roster(s) {
@@ -45,6 +49,21 @@ export const rests = {
   cat:option('Pet Pixel',15,24),
   coffee:option('Coffee break',10,16),
   refactor:option('Pay down debt',15,-6,-1,20)
+}
+// One optional job per shift. Failed attempts spend the slot as well as the time.
+export const gigs={
+  build:option('Build Runner',10,0,0,150),
+  memory:option('Memory Leak',10,30,0,30),
+  traffic:option('Traffic Spike',10,0,-1,60)
+}
+export function takeGig(s,id,rating) {
+  if(ended(s)||s.pending||s.gig||!Object.hasOwn(gigs,id)||!Number.isInteger(rating)||rating<0||rating>3)throw Error('Invalid side gig')
+  const reward=gigs[id]
+  const result=rating?{...reward,energy:Math.min(100-s.energy,reward.energy),debt:Math.max(-s.debt,reward.debt)||0}:option(reward.text+' · missed',reward.minutes)
+  apply(s,result)
+  s.gig={id,rating}
+  s.log.push(result)
+  return result
 }
 const scene=(title,story,a,b)=>({title,story,options:[a,b]})
 const incidents=[

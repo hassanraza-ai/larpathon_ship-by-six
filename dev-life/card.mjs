@@ -1,3 +1,4 @@
+import {drone,star} from './skyline.mjs'
 import {icon} from './icons.mjs'
 import {count,pad,score,shipped,time} from './shift.mjs'
 
@@ -17,7 +18,7 @@ export async function card(shift){
     return img
   }
   const room=document.querySelector('#art img')
-  const [pc,star,clock]=await Promise.all([sprite('pc'),sprite('star'),sprite('clock'),room.decode(),document.fonts.load('700 100px Pixel')])
+  const [pc,starIcon,clock]=await Promise.all([sprite('pc'),sprite('star'),sprite('clock'),room.decode(),document.fonts.load('700 100px Pixel')])
   function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
   function print(text,x,y,size,color,align='left'){
     g.font='700 '+size+'px Pixel, monospace'
@@ -27,6 +28,11 @@ export async function card(shift){
   }
   box(0,0,1200,800,ink)
   g.drawImage(room,0,136,1200,600)
+  // Put the same little pilot on the launch poster and the player’s receipt.
+  drone(g,704,260,0,4,true)
+  star(g,616,266,5,mint)
+  star(g,783,220,4,paper)
+  star(g,756,310,3,gold)
   box(0,130,1200,6,'#57457d')
   box(0,726,1200,6,'#57457d')
   g.drawImage(pc,42,13,106,106)
@@ -39,10 +45,10 @@ export async function card(shift){
     box(0,625,1200,6,'#57457d')
     print(shipped(shift)?'Release shipped!':'Deadline missed',44,703,66,shipped(shift)?mint:'#fc7097')
     print(count(shift)+'/6 missions    '+Object.values(shift.done).reduce((a,b)=>a+b,0)+'/18 stars',46,764,41,paper)
-    g.drawImage(star,820,670,68,68)
+    g.drawImage(starIcon,820,670,68,68)
     print(score(shift)+' XP',1155,722,57,gold,'right')
   }else{
-    print('8 mini-games   •   1 developer   •   1 deadline',600,778,40,paper,'center')
+    print('12 mini-games   •   1 developer   •   1 deadline',600,778,40,paper,'center')
   }
   return canvas
 }

@@ -7,6 +7,7 @@ function random(seed) {
   }
 }
 const art = {
+  shield: '<path d="M6 0h4v1h3v1h2v7h-1v2h-2v2h-2v2H6v-2H4v-2H2V9H1V2h2V1h3z"/><path fill="#191430" d="M7 3h2v8H7zM4 6h8v2H4z"/>',
   alert: '<path d="M6 1h4v2h2v3h2v4h2v3H0v-3h2V6h2V3h2z"/><path fill="var(--fc-cut)" d="M7 4h2v4H7zm0 6h2v2H7z"/>',
   chat: '<path d="M2 1h12v2h2v8h-2v2H7v1H5v1H3v-2H2v-2H0V3h2z"/><path fill="var(--fc-cut)" d="M3 6h2v2H3zm4 0h2v2H7zm4 0h2v2h-2z"/>',
   heart: '<path d="M2 2h4v2h4V2h4v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V4h2z"/><path fill="#fff9" d="M2 4h3v2H2z"/>',
@@ -55,24 +56,40 @@ function skyline() {
     const x = roll(300), y = roll(82)
     city += `<path fill="${i%4 ? '#8071c5' : '#ffdfa2'}" d="M${x} ${y}h1v1h-1z"/>`
   }
+  city += `<path fill="#f1c9ff" opacity=".22" d="M8 45h18v-4h10v4h13v2H8zM162 28h21v-3h15v3h6v2h-42zM237 52h16v-3h7v3h24v2h-47z"/>
+    <path fill="#bc8bf4" opacity=".22" d="M0 58h40v-2h23v2h10v3H0zM92 40h15v-2h18v2h11v2H92zM235 37h44v2h-44z"/>
+    <g class="fc-comet"><path fill="#fff4c8" d="M3 15h3v2H3zM6 14h4v1H6zM10 13h4v1h-4z"/><path fill="#ff9ebc" d="M14 12h5v1h-5zm6-1h6v1h-6z"/></g>`
   for (const layer of [0, 1]) {
     for (let x = -1; x < 300; x += 12) {
       const y = 58 + layer * 17 + roll(21)
       city += `<path fill="${layer ? '#1b183b' : '#493a79'}" d="M${x} ${y}h4v-3h5v3h4v50H${x}z"/>`
+      if(x%60===11)city += `<path fill="#282249" d="M${x+6} ${y-13}h1v12h-1z"/><path class="fc-radio" fill="#ff82aa" d="M${x+5} ${y-14}h3v2h-3z"/>`
       for (let j=y+2; j<100; j+=4) for (let k=x+2; k<x+11; k+=3) {
-        if (!roll(3)) city += `<path fill="${roll(2) ? '#ff9d87' : '#a78bff'}" d="M${k} ${j}h1v2h-1z"/>`
+        if (!roll(3)) city += `<path ${(j+k)%7===0?'class="fc-flicker"':''} fill="${roll(2) ? '#ff9d87' : '#a78bff'}" d="M${k} ${j}h1v2h-1z"/>`
       }
     }
   }
-  return `<svg class="fc-city" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 300 100" shape-rendering="crispEdges">${city}</svg>`
+  return `<svg class="fc-moon" aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <path fill="#ffdaa7" d="M10 1h12v2h4v3h3v5h2v10h-2v5h-3v3h-4v2H10v-2H6v-3H3v-5H1V11h2V6h3V3h4z"/>
+  <path fill="#fff2bc" d="M10 1h12v2h4v3h3v5h2v4H1v-4h2V6h3V3h4z"/>
+  <path fill="#f8afa0" d="M1 17h30v2H1zm2 5h26v2H3zm3 5h20v2H6z"/></svg>
+  <svg class="fc-city" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 300 100" shape-rendering="crispEdges">${city}</svg>`
 }
 
 export function stormStars(mistakes) {
   return mistakes >= 4 ? 0 : mistakes >= 2 ? 1 : mistakes ? 2 : 3
 }
 
+// Shield charge is spent before focus. Only one charge can be held at a time.
+export function strike(streak,shield,good) {
+  return good ? {streak:streak+1,shield:shield||streak===3,damage:0} :
+    {streak:0,shield:false,damage:Number(!shield)}
+}
+
 export function focus(ctx) {
   const {root, signal, sound, paused} = ctx
+  let shield=false, saves=0
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const beats = stormPlan(ctx.seed, ctx.level, ctx.relaxed)
   const total = beats.filter(b => b.blocker).length
   const active = [null, null, null]
@@ -87,31 +104,46 @@ export function focus(ctx) {
       <span class="fc-track"><span class="fc-card" hidden></span><span class="fc-flash"></span></span>
       <span class="fc-key"><i></i>${k}<i></i></span>
     </button>`).join('')}</div>
-    <div class="fc-tip">Tap a lane or press 1–3 before a blocker lands.</div>
+    <div class="fc-footer"><span class="fc-tip"></span>
+    <span class="fc-power">${icon('shield')}<b></b><b></b><b></b><b></b></span></div>
   </div>`
   const lanes = [...root.querySelectorAll('.fc-lane')]
   const hearts = root.querySelector('.fc-hp')
   const score = root.querySelector('.fc-caught')
   const seconds = root.querySelector('.fc-time b')
   const end = beats.at(-1).end
+  const panel = root.querySelector('.fc-storm')
+  const tip = panel.querySelector('.fc-tip')
+  const charge = panel.querySelector('.fc-power')
   function update() {
     hearts.innerHTML = Array.from({length:4}, (_,i)=>`<i class="${i < 4-mistakes ? '' : 'fc-lost'}">${icon('heart')}</i>`).join('')
     hearts.setAttribute('aria-label', `${4 - mistakes} focus remaining`)
     score.textContent = `${caught}/${total} fixed`
+    tip.textContent = shield ? 'Shield on! One mistake is covered.' :
+      caught+mistakes ? 'Fix 4 in a row for a shield.' : 'Tap a lane or press 1–3.'
+    charge.querySelectorAll('b').forEach((el,i)=>el.classList.toggle('fc-lit',i<streak))
+    charge.setAttribute('aria-label',shield?'Shield ready':streak+' of 4 shield charges')
+    panel.classList.toggle('fc-shielded',shield)
   }
   function finish() {
     if (over || signal.aborted) return
     over = true
     const stars = stormStars(mistakes)
-    ctx.finish({stars, summary: `You fixed ${caught} of ${total} blockers. ${!mistakes ? 'All the chatter could wait. Perfect focus!' : missed > mistakes - missed ? 'Catch the mint alerts before they land.' : 'Let pink messages pass. They can wait.'}`})
+    ctx.finish({stars, summary: `You fixed ${caught} of ${total} blockers. ${saves ? 'Your shield saved '+saves+' heart'+(saves===1?'':'s')+'!' : !mistakes ? 'All the chatter could wait. Perfect focus!' : missed > mistakes - missed ? 'Catch the mint alerts before they land.' : 'Let pink messages pass. They can wait.'}`})
   }
-  function feedback(lane, beat, good, tapped) {
+  function feedback(lane, beat, good, tapped, saved) {
     const flash = lane.querySelector('.fc-flash')
-    flash.style.color = good ? 'var(--mint)' : 'var(--pink)'
+    flash.style.color = saved||streak===4 ? 'var(--gold)' : good ? 'var(--mint)' : 'var(--pink)'
     flash.style.top = `${Math.min(85, 12 + 74 * (t-beat.start)/(beat.end-beat.start))}%`
-    flash.textContent = good ? (streak >= 3 ? streak + ' in a row!' : 'Fixed!') : tapped ? 'Chatter!' : 'Missed!'
+    flash.textContent = saved ? 'Saved!' : streak===4 ? 'Shield!' : good ? (streak >= 2 ? '×'+streak+' combo' : 'Fixed!') : tapped ? 'Chatter!' : 'Missed!'
     flash.getAnimations().forEach(a => a.cancel())
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if(!reduced) {
+      const color=flash.style.color
+      lane.animate([{backgroundColor:color,opacity:.78},{backgroundColor:'transparent',opacity:1}],{duration:210})
+      const key=lane.querySelector('.fc-key')
+      key.animate([{transform:'translateY(4px)',color,filter:'brightness(1.6)'},{transform:'translateY(0)'}],{duration:260,easing:'ease-out'})
+      if(saved||streak===4)charge.animate([{scale:1},{scale:1.15},{scale:1}],{duration:430})
+    }
     flash.animate([{opacity:1,transform:'translateY(0)'},{opacity:1,offset:0.45},
       {opacity:0,transform:reduced ? 'none' : 'translateY(-26px)'}], {duration:570})
     if (!good || reduced) return
@@ -133,16 +165,16 @@ export function focus(ctx) {
     lane.setAttribute('aria-label', `Lane ${i+1}`)
     if (!tapped && !beat.blocker) return
     const good = beat.blocker && tapped
-    if (good) {
-      caught++
-      streak++
-    } else {
-      streak = 0
-      mistakes++
-      if (!tapped) missed++
-    }
-    feedback(lane,beat,good,tapped)
-    sound(good ? 'good' : 'bad')
+    const saved = !good && shield
+    const result = strike(streak,shield,good)
+    streak=result.streak
+    shield=result.shield
+    mistakes+=result.damage
+    if(saved) saves++
+    if(good) caught++
+    if(!tapped&&!saved) missed++
+    feedback(lane,beat,good,tapped,saved)
+    sound(saved?'tap':streak===4?'win':good?'good':'bad')
     update()
     if (mistakes >= 4) finish()
   }
@@ -156,7 +188,8 @@ export function focus(ctx) {
   let frame
   function draw(now) {
     if (signal.aborted || over) return
-    if (previous != null && !paused()) t += Math.min(80, now - previous)
+    if (panel.classList.contains('fc-frozen')!==paused()) panel.classList.toggle('fc-frozen',paused())
+    if (previous != null && !paused()) t += Math.max(0,Math.min(80, now - previous))
     previous = now
     if (!paused()) {
       for (const b of active) if (b && t >= b.end) resolve(b.lane, false)
@@ -168,11 +201,14 @@ export function focus(ctx) {
         const card = lane.querySelector('.fc-card')
         card.className = 'fc-card ' + (b.blocker ? 'fc-urgent' : 'fc-noise')
         card.innerHTML = icon(b.blocker ? 'alert' : 'chat') + `<span>${b.label}</span>`
+        if(next===1) card.classList.add('fc-first')
+        if(!reduced)card.animate([{opacity:.45,scale:.83},{scale:1.035,offset:.72},{opacity:1,scale:1}],{duration:200,easing:'ease-out'})
         lane.setAttribute('aria-label', `Lane ${b.lane+1}, ${b.blocker ? 'blocker' : 'chatter'}, ${b.label}`)
         card.hidden = false
       }
       for (const b of active) if (b) {
-        const y = (t-b.start)/(b.end-b.start) * 100
+        const fraction = (t-b.start)/(b.end-b.start)
+        const y = (reduced ? fraction : .78*fraction + .22*fraction*fraction)*100
         const card = lanes[b.lane].querySelector('.fc-card')
         card.style.top = y + '%'
         card.style.transform = `translateY(-${y}%)`
@@ -227,6 +263,7 @@ export function scopePlan(seed, level) {
 export function scope(ctx) {
   const {root, signal, sound} = ctx
   const {tasks, locks, mask, max} = scopePlan(ctx.seed,ctx.level)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const positions = tasks.map(() => -1)
   let selected = 0, over = false
   root.innerHTML = `<div class="fc-game fc-scope">
@@ -295,8 +332,26 @@ export function scope(ctx) {
       const job = tasks[i]
       card.setAttribute('aria-label', `${placed(i) ? 'Remove' : 'Select'} ${job.label}, ${job.size} slots, ${job.gems ? job.gems + ' gems' : 'required'}`)
     })
+    if(added>=0 && !reduced) {
+      const target=get(tasks[added].gems ? '.fc-bonus' : '.fc-count')
+      target.animate([{scale:.85},{scale:1.12,color:'#fff6df'},{scale:1}],{duration:340})
+      const start=get('.fc-drop').getBoundingClientRect()
+      const end=target.getBoundingClientRect()
+      const area=get('.fc-scope').getBoundingClientRect()
+      const token=document.createElement('span')
+      const gems=tasks[added].gems
+      token.className='fc-token'
+      token.innerHTML=gems?icon('gem')+'+'+gems:icon('check')
+      token.style.left=(start.left+start.width/2-area.left)+'px'
+      token.style.top=(start.top+start.height/2-area.top)+'px'
+      const x=end.left+end.width/2-start.left-start.width/2
+      const y=end.top+end.height/2-start.top-start.height/2
+      get('.fc-scope').append(token)
+      const fly=token.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.7)'},{offset:.25,opacity:1,transform:'translate(-50%,-85%) scale(1)'},{opacity:0,transform:`translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(.7)`}],{duration:580,easing:'ease-in-out'})
+      fly.onfinish=()=>token.remove()
+    }
     const any = !!get('.fc-fits')
-    guide.textContent = selected < 0 ? 'Fit extras for gems, or ship now. Tap work to undo.' :
+    guide.textContent = bonus()===max && essentials()===3 ? 'Perfect fit! Ship for three stars.' : selected < 0 ? 'Fit extras for gems, or ship now. Tap work to undo.' :
       any ? `Tap + to fit ${tasks[selected].label} (${tasks[selected].size} slot${tasks[selected].size===1?'':'s'}). Tap work to undo.` :
       'No room. Tap a placed task to take it back.'
   }
@@ -327,7 +382,8 @@ export function scope(ctx) {
       const start = placement(Number(action.slot))
       if (start < 0) {
         sound('bad')
-        guide.textContent = selected < 0 ? 'Pick an extra below, or ship now.' :
+        if(!reduced) button.animate([{translate:'-4px 0'},{translate:'4px 0'},{translate:'0 0'}],{duration:180})
+        guide.textContent = bonus()===max && essentials()===3 ? 'Perfect fit! Ship for three stars.' : selected < 0 ? 'Pick an extra below, or ship now.' :
           get('.fc-fits') ? 'Pick a bright + with room for the entire task.' : 'No room. Tap a placed task to take it back.'
         return
       }
@@ -340,6 +396,18 @@ export function scope(ctx) {
     render(added)
     if (focusedByKey && follow) (get(follow) ?? get('.fc-chosen') ?? ship).focus()
   }
+  // Preview every cell a block would cover before committing a move.
+  const calendar=get('.fc-calendar')
+  function preview(e) {
+    calendar.querySelectorAll('.fc-preview').forEach(cell=>cell.classList.remove('fc-preview'))
+    const cell=e.target.closest('.fc-fits')
+    if(!cell) return
+    const first=placement(Number(cell.dataset.slot))
+    if(first>=0) for(let i=0;i<tasks[selected].size;i++) get('[data-slot="'+(first+i)+'"]').classList.add('fc-preview')
+  }
+  calendar.addEventListener('pointerover',preview,{signal})
+  calendar.addEventListener('focusin',preview,{signal})
+  calendar.addEventListener('pointerleave',()=>calendar.querySelectorAll('.fc-preview').forEach(cell=>cell.classList.remove('fc-preview')),{signal})
   get('.fc-scope').addEventListener('click', act, {signal})
   render()
 }

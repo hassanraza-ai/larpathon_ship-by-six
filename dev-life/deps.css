@@ -61,3 +61,48 @@
   .dp-status{grid-row:5;margin:5px 0 8px;min-height:1.35em;font-size:14px;text-align:center}
   .dp-action{grid-row:6;padding:8px 16px}
 }
+/* The power wave follows connection distance, including branches and corners. */
+.dp-leads{transform-origin:16px 16px}
+.dp-turn{animation:dp-turn .16s ease-out}
+.dp-back{animation:dp-back .16s ease-out}
+.dp-charge{animation:dp-flow 1.05s steps(10) infinite var(--dp-lag)}
+.dp-in{animation-name:dp-receive}
+.dp-surge{animation:dp-surge .46s ease-out}
+.dp-live:not(.dp-source):before,.dp-live:not(.dp-source):after{background:var(--mint);box-shadow:0 0 5px #7cfbe3}
+.dp-progress .dp-filled{animation:dp-fill .38s ease-out}
+.dp-controls{display:flex;align-items:center;gap:10px}
+.dp-controls .dp-action{min-width:0;flex:1;padding:10px 7px;font-size:clamp(15px,2.3cqi,19px)}
+.dp-undo{font:700 18px/1.15 var(--pixel);padding:10px;color:var(--paper);background:#352c58;border:2px solid #665893;box-shadow:0 4px #130e27;border-radius:6px}
+.dp-undo:disabled{opacity:.48}
+.dp-action:active:enabled,.dp-undo:active:enabled{translate:0 2px}
+.dp-complete .dp-chip{animation:dp-celebrate .6s ease-in-out var(--dp-lag)}
+.dp-complete .dp-board{border-color:var(--mint);box-shadow:0 0 25px #5fffc631,0 5px #130e27}
+.dp-complete .dp-title{color:var(--mint)}
+.dp-complete .dp-ready{animation:dp-surge .52s ease-out}
+.dp-complete .dp-chip:before{
+  pointer-events:none;animation:dp-burst .85s var(--dp-lag) ease-out;
+  background:var(--gold);color:var(--gold);z-index:3
+}
+.dp-complete .dp-chip:after{background:var(--gold)}
+.dp-complete .dp-rating svg{animation:dp-surge .52s ease-out}
+.dp-complete .dp-rating svg:nth-child(2){animation-delay:.15s}
+.dp-complete .dp-rating svg:nth-child(3){animation-delay:.3s}
+.dp-hint:after{background:var(--gold);animation:dp-surge .75s infinite}
+@keyframes dp-surge{40%{filter:brightness(1.5) drop-shadow(0 0 3px #98ffcf);scale:1.08}}
+@keyframes dp-flow{0%{transform:translateY(9px);opacity:0}16%{opacity:1}48%{transform:translateY(0);opacity:1}52%,100%{opacity:0}}
+@keyframes dp-receive{0%,48%{opacity:0}49%{transform:translateY(0);opacity:1}90%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes dp-turn{from{transform:rotate(-90deg)}}
+@keyframes dp-back{from{transform:rotate(90deg)}}
+@keyframes dp-fill{from{transform:scaleY(.55);filter:brightness(2)}}
+@keyframes dp-celebrate{42%{translate:0 -6px;filter:brightness(1.4)}}
+@keyframes dp-burst{0%{opacity:1}50%{box-shadow:-5px -14px white,9px -8px currentColor,-3px 4px var(--mint);translate:0 -6px;opacity:1}100%{opacity:0;translate:0 -15px}}
+@container(max-width:680px){
+ .dp-controls{grid-row:6;min-width:min(100%,265px)}
+ .dp-controls .dp-action,.dp-undo{font-size:17px;padding:9px 11px}
+ .dp-info p{min-height:2.65em}
+}
+body:has(dialog[open]) .dp-game *,body:has(dialog[open]) .dp-game *:before,body:has(dialog[open]) .dp-game *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ .dp-game *,.dp-game *:before,.dp-game *:after{animation:none!important;transition:none!important}
+ .dp-charge{display:none}
+}

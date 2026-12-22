@@ -137,3 +137,92 @@
 @media (prefers-reduced-motion:reduce) {
   .rv-game * {animation:none!important;transition:none!important}
 }
+/* The actor portrait reacts to the test, while the trace compares both outputs. */
+.rv-actor{position:relative;display:grid;place-items:center;flex:none}
+.rv-actor:before{
+  position:absolute;content:"";width:84%;height:8%;bottom:-5%;background:#100c25;opacity:.7;
+  clip-path:polygon(10% 0,90% 0,90% 30%,100% 30%,100% 70%,90% 70%,90% 100%,10% 100%,10% 70%,0 70%,0 30%,10% 30%)
+}
+.rv-dialog div{transform-origin:left center;animation:rv-speak .26s ease-out}
+.rv-face,.rv-legs{transform-box:fill-box;transform-origin:center}
+.rv-face{animation:rv-blink 3s steps(1) infinite}
+.rv-siren{animation:rv-light 1.2s steps(2) infinite}
+.rv-legs{animation:rv-scramble .32s steps(2) infinite alternate}
+.rv-fried,.rv-verdict .rv-face{display:none}
+.rv-verdict .rv-fried{display:inline}
+.rv-verdict .rv-art{animation:rv-zapped .4s steps(5),rv-float 1.5s .4s infinite}
+.rv-verdict .rv-actor:after,.rv-fixed .rv-actor:after,.rv-bug:after{
+  content:"";width:6px;height:6px;position:absolute;left:50%;top:50%;pointer-events:none;
+  color:var(--gold);opacity:0;animation:rv-sparks .7s ease-out
+}
+.rv-review:not(.rv-verdict):has(.rv-test:first-child:is(:hover,:focus-visible)) .rv-face{translate:-1px 1px}
+.rv-review:not(.rv-verdict):has(.rv-test:nth-child(2):is(:hover,:focus-visible)) .rv-face{translate:0 1px}
+.rv-review:not(.rv-verdict):has(.rv-test:last-child:is(:hover,:focus-visible)) .rv-face{translate:1px 1px}
+.rv-prize{animation:rv-prize .6s ease-out}
+.rv-picked{position:relative}
+.rv-picked:before{
+  content:"";position:absolute;bottom:100%;left:calc(50% - 6px);width:12px;height:8px;background:var(--gold);
+  clip-path:polygon(0 0,100% 0,100% 40%,75% 40%,75% 70%,60% 70%,60% 100%,40% 100%,40% 70%,25% 70%,25% 40%,0 40%)
+}
+.rv-hit{animation:rv-caught .3s ease-out}
+.rv-miss{animation:rv-zapped .3s steps(4)}
+.rv-trace{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px;background:var(--rv-deep);width:fit-content;margin:auto;border-radius:5px}
+.rv-trace code{display:inline;color:inherit}
+.rv-trace span:first-of-type code{color:var(--pink)}
+.rv-trace span:last-of-type code{color:var(--mint)}
+.rv-trace i{width:clamp(18px,5cqi,46px);height:3px;background:#5f5580;position:relative}
+.rv-trace i:after{position:absolute;content:"";height:7px;width:7px;top:-2px;left:0;background:var(--gold);animation:rv-data 1.2s steps(14) infinite}
+.rv-trace i:last-of-type:after{animation-delay:.55s}
+.rv-trace span{animation:rv-read .27s ease-out backwards}
+.rv-trace span:last-child{animation-delay:.16s}
+.rv-review.rv-verdict .rv-guide{margin:8px 0 12px}
+.rv-review.rv-verdict .rv-tests{margin-bottom:14px}
+.rv-trace+p{margin:7px auto 9px}
+.rv-track{display:flex;gap:4px;margin:0 0 10px}
+.rv-track i{flex:1;height:8px;background:var(--rv-edge);box-shadow:inset 0 -2px #0003}
+.rv-track .rv-mark-good{background:var(--mint)}
+.rv-track .rv-mark-bad{background:var(--pink)}
+.rv-track .rv-mark-caught{background:var(--gold);animation:rv-prize .45s ease-out}
+.rv-budget b{color:var(--paper)}
+.rv-fixed h3{color:var(--mint)}
+.rv-fixed .rv-incident svg{animation:rv-prize .48s ease-out}
+.rv-tile span{position:relative;overflow:hidden}
+.rv-tile.rv-scanned span:before{
+  position:absolute;content:"";inset:0;opacity:0;background:currentColor;animation:rv-scan .36s var(--rv-delay) ease-out
+}
+.rv-tile.rv-bug{position:relative}
+.rv-tile.rv-bug .rv-art{animation:rv-zapped .4s steps(5) infinite alternate}
+.rv-tile.rv-unknown span:after{position:absolute;content:"";left:0;right:0;top:0;height:3px;background:#9986ff24;animation:rv-sweep 2s linear infinite}
+.rv-review:not(.rv-verdict) .rv-tests button:enabled{animation:rv-deal .26s ease-out backwards}
+.rv-review:not(.rv-verdict) .rv-tests button:nth-child(2){animation-delay:.05s}
+.rv-review:not(.rv-verdict) .rv-tests button:last-child{animation-delay:.1s}
+@keyframes rv-deal{from{opacity:0;translate:0 6px}}
+@keyframes rv-prize{0%{scale:.42;rotate:-15deg}55%{scale:1.25;rotate:8deg}}
+@keyframes rv-zapped{30%{rotate:8deg;translate:3px -2px}60%{rotate:-8deg;translate:-3px 2px}}
+@keyframes rv-blink{0%,94%,100%{scale:1}95%,97%{scale:1 .22}}
+@keyframes rv-light{55%{fill:var(--gold)}}
+@keyframes rv-scramble{to{scale:1 .84}}
+@keyframes rv-data{0%{opacity:0}20%,80%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes rv-read{from{opacity:.35;translate:-4px 0}}
+@keyframes rv-speak{from{scale:.94;opacity:.4}65%{scale:1.02}}
+@keyframes rv-scan{from{opacity:.85;clip-path:inset(0 0 95%)}to{opacity:0;clip-path:inset(0)}}
+@keyframes rv-sweep{0%{top:-8%}100%{top:108%}}
+@keyframes rv-sparks{
+  0%{opacity:0;box-shadow:0 0 currentColor}
+  45%,100%{opacity:1;box-shadow:-2em -1.7em currentColor,1.6em -2em var(--mint),2.1em .6em var(--pink),-1.7em 1.6em var(--paper),-.6em -2.5em currentColor}
+  100%{opacity:0;translate:0 6px}
+}
+@container(max-width:620px){
+  .rv-trace{gap:5px;width:100%;font-size:13px;justify-content:space-around;padding:7px}
+  .rv-trace code{display:block;overflow-wrap:anywhere}
+  .rv-trace i{min-width:9px}
+  .rv-track{gap:2px;margin-bottom:7px}
+  .rv-track i{height:5px}
+  .rv-review.rv-verdict .rv-guide{font-size:17px}
+}
+@container(max-width:340px){
+  .rv-trace{font-size:12px}
+  .rv-dialog b{letter-spacing:0}
+}
+body:has(dialog[open]) .rv-game :is(*),body:has(dialog[open]) .rv-game *::before,body:has(dialog[open]) .rv-game *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.rv-game *::before,.rv-game *::after{animation:none!important}.rv-trace i:after{left:40%}}

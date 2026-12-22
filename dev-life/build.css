@@ -1,0 +1,75 @@
+.br-game{
+  container-type:inline-size;
+  width:100%;
+  max-width:850px;
+  color:var(--paper);
+  font:700 18px/1.2 var(--pixel);
+  margin:auto;
+  text-align:center;
+}
+.br-status,.br-status span,.br-guide {display:flex;align-items:center;justify-content:space-between}
+.br-status {font:700 clamp(13px,3.7cqi,18px)/1.2 var(--mono);position:relative}
+.br-status span {gap:5px}
+.br-count {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--mint)}
+.br-hp {color:var(--pink);filter:drop-shadow(0 3px #882c5d)}
+.br-empty {color:#554875}
+.br-time {color:var(--gold)}
+.br-meter {height:7px;background:#13102c;margin:11px 0 9px}
+.br-meter i {display:block;transform-origin:left;background:var(--mint);height:100%;box-shadow:0 0 9px #66f3c23d}
+.br-game .br-stage {
+  position:relative;
+  display:block;
+  border:3px solid #8275ad;
+  box-shadow:0 4px 0 var(--ink);
+  background:#2a2350;
+  cursor:pointer;
+  width:100%;
+  padding:0;
+  margin:0;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  overflow:hidden;
+}
+.br-stage canvas {width:100%;height:auto;display:block;image-rendering:pixelated;pointer-events:none}
+.br-cue {
+  position:absolute;
+  left:50%;
+  top:4%;
+  transform:translateX(-50%);
+  font:700 clamp(17px,4.4cqi,30px)/1.2 var(--pixel);
+  padding:.12em .6em .22em;
+  color:var(--paper);
+  background:#191432e6;
+  border:2px solid #b5a0f9;
+  border-radius:4px;
+  box-shadow:0 4px var(--ink);
+  white-space:nowrap;
+  pointer-events:none;
+}
+.br-cue:empty {display:none}
+.br-stage[data-cue=jump] .br-cue {background:var(--gold);border-color:#fff0ac;color:var(--ink)}
+.br-stage[data-cue=jump] {border-color:var(--gold)}
+.br-stage[data-cue=hit] {border-color:var(--pink)}
+.br-stage[data-cue=hit] .br-cue {border-color:var(--pink);color:var(--pink)}
+.br-stage[data-cue=bonus] .br-cue {border-color:var(--mint);color:var(--mint)}
+.br-guide {gap:8px;margin-top:15px;font-size:clamp(18px,3.3cqi,24px)}
+.br-guide>span {font:600 clamp(14px,2.35cqi,16px)/1.2 var(--body);color:var(--dim)}
+.br-guide b :is(span,em) {background:var(--pink);padding:0 .2em .06em;color:var(--ink);line-height:1;font-family:var(--body);border-radius:2px}
+.br-guide b em {font-style:normal;background:var(--mint)}
+@container(max-width:580px) {
+  .br-guide {flex-direction:column}
+  .br-stage canvas {min-height:185px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .br-stage[data-cue=jump] .br-cue {animation:br-jump .2s ease-out}
+  .br-stage[data-cue=hit] canvas {animation:br-bump .22s steps(3)}
+}
+@keyframes br-jump {
+  0% {transform:translateX(-50%) scale(.72)}
+  70% {transform:translateX(-50%) scale(1.1)}
+}
+@keyframes br-bump {
+  20% {transform:translateX(-5px)}
+  60% {transform:translateX(5px)}
+}
