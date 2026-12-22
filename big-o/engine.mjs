@@ -37,3 +37,12 @@ export function winner(cars,n){
   return costs.indexOf(Math.min(...costs))
 }
 
+
+// Shifts earn style points only. Exact cost always determines the winner.
+export function gearAt(fraction){
+ const stage=Math.max(0,Math.min(2,Math.floor(fraction*3)))
+ const phase=fraction*3-stage
+ const left=[.47,.34,.56][stage]
+ const right=left+[.36,.34,.29][stage]
+ return {stage,phase,left,right,green:phase>=left&&phase<=right}
+}

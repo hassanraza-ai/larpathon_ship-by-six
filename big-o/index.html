@@ -67,13 +67,33 @@ footer{display:grid;grid-template-columns:1fr 1fr;margin:.8em 0}
 #scale{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;background:#222839;padding:.8em 1em;border-radius:10px;font:700 .86em M}
 #scale input{flex:1;accent-color:#cdff4c;min-width:96px}
 #scale b{min-width:80px}
-</style></head>
+</style><link rel="stylesheet" href="pit.css"></head>
 <body><main>
 <header><h1>Big O <span>Grand Prix</span></h1><div id="points"></div><button id="mute" aria-label="Sound">♫</button><button id="help" aria-label="How to play">?</button></header>
+<div class="radio">
+<svg id="crew" viewBox="0 0 100 100" aria-hidden="true">
+<g fill="#151727" stroke="#0e101b" stroke-width="4" stroke-linejoin="round">
+<path class="helmet" fill="#bbed4d" d="M7 95l5-19 18-8h40l19 8 5 19Z"/>
+<path fill="#e0e2ef" d="M18 60Q0 7 48 7T81 72L56 85 23 72Z"/>
+<path stroke="none" fill="#91bb27" d="M35 12h23l6 69H41Z"/>
+<path fill="#2b3046" d="M23 34h65l-5 27-24 5-29-3Z"/>
+<path fill="#424c64" d="M13 32h13v30H13q-11-17 0-30Z"/>
+<path fill="none" d="M20 56Q24 74 63 70"/>
+<rect fill="#ff7854" x="53" y="66" width="18" height="9" rx="4"/>
+<g id="eyes" stroke="#e3ff6b" stroke-width="6" stroke-linecap="round"><path d="M50 44v8m21-8v8"/></g>
+<path d="M37 38h41" stroke="#667390" stroke-width="3"/>
+</g></svg>
+<div><strong id="name">Nova · Pit chief</strong><span id="radio"></span></div>
+<div id="flags"></div>
+</div>
 <div class="bar"><span id="heat"></span><div id="laps"></div></div>
 <div class="track"><canvas aria-label="Three algorithm racing cars on a track"></canvas><div id="flash"></div></div>
 <div class="info"><div><h2 id="ask"></h2><p id="explain"></p></div><div id="math"></div></div>
 <div id="teams"></div>
+<button id="shift" hidden>
+ <span id="shiftTop"><span id="gear"></span><span id="call">Tap on green</span><span id="prize"></span></span>
+ <span id="tach"><span id="sweet"></span><span id="needle"></span></span>
+</button>
 <label id="scale" hidden>Replay at <b id="newN"></b><input type="range" min="1" max="14" step="1" aria-label="Change input size"><span id="fast"></span></label>
 <footer><div id="out" role="status"></div><button id="double" aria-pressed="false">2× turbo · 2 left</button><button id="race" disabled>Race →</button></footer>
 </main>

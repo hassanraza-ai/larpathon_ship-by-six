@@ -1,0 +1,69 @@
+body{background:radial-gradient(ellipse at 15% 0%,#28335266,transparent 62%),repeating-linear-gradient(135deg,#131625 0 5px,#111421 5px 10px)}
+main{padding:1.45vh 0 2vh;max-width:1100px}
+header{padding:0 0 .68em}
+h1{font-size:clamp(21px,2.7vw,40px);text-shadow:3px 4px #090d17}
+#points{font-size:1.05em}
+.radio{display:flex;align-items:center;gap:.85em;margin-bottom:.75em;background:linear-gradient(112deg,#252c45,#20283a);border:1px solid #414c6a;padding:.44em .95em .44em .57em;border-radius:13px;overflow:hidden;position:relative}
+.radio div:nth-child(2){display:grid;gap:.09em}
+#name{font:400 .78em Race;letter-spacing:.04em;color:var(--speaker,var(--lime))}
+#radio{font-size:.93em;font-weight:680}
+#flags{margin-left:auto;font:800 .96em M;white-space:nowrap;background:#121725;color:var(--lime);border:1px solid #425324;border-radius:8px;padding:.55em .8em}
+#crew{width:3.2em;flex:none;animation:bob 1.5s ease-in-out infinite alternate;overflow:visible}
+#eyes{animation:blink 3.8s linear infinite;transform-origin:60px 50px}
+@keyframes blink{0%,90%,95%,100%{scale:1 1}93%{scale:1 .05}}
+@keyframes bob{to{transform:translateY(2px) rotate(4deg)}}
+#crew .helmet{fill:var(--speaker,var(--lime))}
+#shift{background:#23293f;border-color:#59627e;width:100%;display:grid;gap:.72em;min-height:90px;padding:.95em;touch-action:manipulation}
+#shift:hover{transform:none}
+#shiftTop{display:flex;align-items:center;justify-content:space-between;font:800 1em M}
+#gear{color:#d8d9e5}
+#call{text-transform:uppercase;color:var(--lime);font:400 1.05em Race}
+#prize{color:#f7d441}
+#tach{position:relative;display:block;height:32px;background:repeating-linear-gradient(90deg,#e87043 0 2%,#14172b 2% 2.5%);border:4px solid #13192d;border-radius:6px}
+#sweet{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--lime) 0 12px,#aae927 12px 15px);box-shadow:0 0 14px #c6ff457a}
+#needle{position:absolute;top:-11px;bottom:-11px;background:white;width:9px;border:2px solid #101325;translate:-50%;border-radius:3px;box-shadow:0 0 6px #110c19}
+#shift.green{border-color:var(--lime);box-shadow:0 0 20px #cbff4933}
+#shift.green #call{animation:beat .24s infinite alternate}
+@keyframes beat{to{scale:1.14}}
+.bar{background:linear-gradient(115deg,#2f3852,#252c43);color:#e8eaf3;padding:.62em 1.2em}
+#teams button{background:linear-gradient(125deg,color-mix(in srgb,var(--car) 16%,#171d2f),#202437 65%);padding:.78em 1em;box-shadow:0 4px #0c0f1c}
+#teams .fastest{background:linear-gradient(125deg,#485a2f,#202737)}
+.info{margin:1em 0 .7em}
+canvas{height:clamp(195px,31vh,342px)}
+footer{margin:.95em 0}
+#race,#double{box-shadow:0 4px #090b15}
+#race:enabled{box-shadow:0 4px #79a02e}
+#scale{margin-top:.8em}
+.track{border-bottom:3px solid #040716}
+.lightBox{display:inline-flex;gap:.23em;border-radius:99px;padding:.25em .36em;background:#0e101e;border:3px solid #4f586a}
+.lightBox span{width:.7em;height:.7em;background:#32384e;border-radius:50%}
+.lightBox span.on{background:#fe543a;box-shadow:0 0 15px #f55}
+#flash.lights{animation:none}
+#flash.lights .lightBox{transform:skew(8deg)}
+.podium{color:var(--lime);font:400 clamp(20px,3.7vw,34px) Race;letter-spacing:.04em}
+@media(max-width:720px){
+ .radio{gap:.5em;padding:.54em .57em;font-size:.9em}
+ #crew{width:3em}#flags{font-size:.83em;padding:.6em}
+ .info{position:relative;gap:.23em}
+ #math{font-size:.83em}
+ #teams button{padding:.78em .78em .78em 1em}
+ #points{font-size:.76em}
+ #shiftTop{font-size:.86em}
+ #call{font-size:.97em}
+ #shift{min-height:107px;align-content:space-around;padding:.65em}
+ #out{font-size:.91em}
+ #radio{line-height:1.28}
+}
+@media(max-height:790px) and (min-width:721px){
+ main{padding:1vh 0}canvas{height:28vh}
+ .radio{margin-bottom:.55em}#crew{width:2.8em}
+ #teams button{padding:.65em .9em}
+ .info{margin:.68em 0}
+}
+@media(max-width:400px){.bar{font-size:.67em}h1{font-size:18px}#laps{gap:3px}#points{font-size:.7em}#crew{width:2.45em}#flags{padding:.35em}}
+#crew path:nth-child(3),#crew rect{fill:var(--speaker)}
+#crew[data-who="Wave"] #eyes{stroke:#85daff;transform:skew(9deg)}
+#crew[data-who="Bolt"] #eyes{stroke:#ff9873;transform:rotate(7deg)}
+#crew[data-who="Sunny"] #eyes{stroke:#ffeb69;stroke-width:9px}
+#teams small{overflow-wrap:anywhere}
+@media(max-width:360px){#teams button{grid-template-columns:22% 31% 47%}#teams strong{font-size:1.02em}#teams small{font-size:.75em}}
