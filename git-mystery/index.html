@@ -82,26 +82,35 @@ small{font-size:.79em}#sound{top:10px}
 footer{flex-wrap:wrap;gap:.5em}
 }
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
-</style>
+</style><link rel="stylesheet" href="night.css">
 </head><body>
 <button id="sound">Sound on</button>
 <section class="title">
 <div><small>A Git Murder Mystery</small><h1>BAD<span>COMMIT</span></h1>
-<p>Production went down at midnight. Four cold cases. One cat with a nose for bugs. Find the first broken build before you run out of tests.</p>
+<p>At midnight, someone used Detective Marlow’s badge to ship four broken releases. Follow the commits, catch the bugs and clear his name.</p>
 <button class="primary" id="begin">Open the first case →</button></div>
 </section>
 <main id="desk" hidden>
 <div class="banner"><div class="wrap"><small id="num"></small><h2></h2><p id="story"></p></div></div>
 <div class="wrap">
 <div class="sheet">
+<div class="chase">
+<canvas id="alley" aria-label="Marlow closes in on the bug as you narrow down the suspect builds"></canvas>
+<div class="dispatch"><b>Marlow</b><span id="line" aria-live="polite"></span><div id="chain" title="Three consecutive midpoint tests without hints earn one extra test"></div></div>
+</div>
 <div id="search">
 <div class="row"><h3>Find the first bad commit</h3><span id="budget"></span></div>
-<p id="subtitle">Pick a build to test. Once the bug appears, every later build fails too.</p>
+<p id="subtitle">Tap a build to test it. All builds after the first failure also fail.</p>
 <div id="ruler"></div>
 <div class="row markers"><span id="low" class="green"></span><span id="suspects"></span><span id="high" class="red"></span></div>
+<div id="dial" hidden>
+<div id="limits"><b id="leftBuild"></b><span>Drag to choose a build</span><b id="rightBuild"></b></div>
+<div id="scrub"><button id="prev" aria-label="One earlier">−</button><input id="buildInput" aria-label="Choose build" type="range" min="1" max="127" step="1"><button id="next" aria-label="One later">+</button></div>
+<button id="checkBuild" class="primary">Test build</button>
+</div>
 <div id="grid"></div>
 <div id="clue" role="status"></div>
-<div id="guide"><p id="tip"></p><button id="hint">Detective’s hint</button></div>
+<div id="guide"><p id="tip"></p><button id="hint">Mark middle · −15</button></div>
 </div>
 <div id="file" hidden></div>
 </div>
